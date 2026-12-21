@@ -1,0 +1,6 @@
+__pycache__/
+.cache_maj.json
+.hallmark/
+maj.log
+maj_run.log
+.DS_Store

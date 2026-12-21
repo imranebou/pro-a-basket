@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résultats, Pro A</title>
+<meta name="description" content="Tous les scores de la Betclic Élite, du plus récent au plus ancien.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Résultats</h1></header>
+<main>
+  <div class="bar"><select id="eq"><option value="">Toutes les équipes</option></select></div>
+  <div id="out"></div>
+</main>
+<script src="data.js"></script>
+<script src="nav.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const num = x => parseFloat(String(x).replace(",", ".")) || 0;
+const mk = (h, a) => "match.html?m=" + encodeURIComponent(h + "|" + a);
+const lg = t => `<img src="logos/${LOGOS[t]}" alt="" class="lgs">`;
+Object.keys(CLUBS).sort().forEach(t => $("eq").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
+const q = new URLSearchParams(location.search).get("team"); if (q) $("eq").value = q;
+function draw() {
+  const t = $("eq").value, by = {};
+  MATCHS.forEach(([j, d, h, hs, as, a]) => { if (t && h !== t && a !== t) return; const cl = t ? ((h === t) === (hs > as) ? "w" : "d") : "fin";
+    (by[j] ||= []).push(`<li class="${cl}">${d}, <a href="${mk(h, a)}">${lg(h)}${h} <b>${hs} - ${as}</b> ${lg(a)}${a}</a></li>`); });
+  $("out").innerHTML = Object.keys(by).sort((x, y) => y - x).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun résultat.</p>";
+}
+$("eq").onchange = draw; draw();
+
+</script>
+</body>
+</html>

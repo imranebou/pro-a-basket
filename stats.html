@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistiques, Pro A</title>
+<meta name="description" content="Les meilleurs de la ligue par catégorie : points, rebonds, passes, interceptions, contres.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Statistiques</h1></header>
+<main>
+  <div class="duo" id="st"></div>
+  <p><small>Moyennes par match, saison 2026-2027. Seuls les joueurs ayant disputé au moins 70 % des matchs de leur club sont retenus. Source : basketguru.fr.</small></p>
+</main>
+<script src="stats.js"></script>
+<script src="data.js"></script>
+<script src="nav.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const num = x => parseFloat(String(x).replace(",", ".")) || 0;
+const mk = (h, a) => "match.html?m=" + encodeURIComponent(h + "|" + a);
+const lg = t => `<img src="logos/${LOGOS[t]}" alt="" class="lgs">`;
+const CAT = [[1, "Points"], [2, "Rebonds"], [3, "Passes décisives"], [4, "Évaluation"], [13, "Interceptions"], [15, "Contres"], [9, "Pourcentage à 3 points"], [8, "Pourcentage de tirs"]];
+const pool = Object.entries(STATS).filter(([, x]) => x.r);
+$("st").innerHTML = CAT.map(([i, t]) => `<section><h2>${t}</h2><ol class="rank">` + pool.slice().sort((a, b) => num(b[1].v[i]) - num(a[1].v[i])).slice(0, 10)
+  .map(([k, x]) => `<li><a href="joueur.html?p=${k}"><span>${x.n}</span><small>${TEAMS[x.t] || x.t}</small><b>${x.v[i]}</b></a></li>`).join("") + "</ol></section>").join("");
+
+</script>
+</body>
+</html>

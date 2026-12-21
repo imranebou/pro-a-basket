@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match, Pro A</title>
+<meta name="description" content="Détail d'un match de la Betclic Élite : score, diffusion, billetterie, résumé et joueurs à suivre.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1 id="t"></h1><p id="sub"></p></header>
+<main>
+  <div id="sc"></div>
+  <h2>Informations</h2>
+  <dl id="info"></dl>
+  <h2>Les deux clubs</h2>
+  <div class="grid" id="cl"></div>
+  <h2>Joueurs à suivre</h2>
+  <div class="grid" id="pj"></div>
+  <div id="oth"></div>
+  <p class="more"><a href="calendrier.html">Retour au calendrier</a></p>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="nav.js"></script>
+<script>
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const $ = id => document.getElementById(id);
+const [h, a] = (new URLSearchParams(location.search).get("m") || "|").split("|");
+const played = MATCHS.find(m => m[2] === h && m[5] === a), next = A_VENIR.find(m => m[2] === h && m[3] === a);
+if (!CLUBS[h] || !CLUBS[a] || !(played || next)) { $("t").textContent = "Match introuvable"; document.querySelector("main").remove(); }
+else {
+  const [j, d] = played || next;
+  $("t").textContent = h + " contre " + a; $("sub").textContent = "Journée " + j + ", " + d;
+  document.title = h + " contre " + a + ", Pro A";
+  const lg = t => `<a href="equipe.html?team=${encodeURIComponent(t)}"><img src="logos/${LOGOS[t]}" alt=""><b>${t}</b></a>`;
+  $("sc").innerHTML = `<div class="m ${played ? "fin" : "avenir"}"><div>${lg(h)}</div><div class="sc">${played ? played[3] + " - " + played[4] : (/\d\d:\d\d$/.exec(d) || ["Horaire à confirmer"])[0]}</div><div>${lg(a)}</div><div class="et">${played ? "Terminé" : "À venir"}</div></div>`;
+  const vid = VIDEOS[h + "|" + a];
+  $("info").innerHTML = [["Salle", CLUBS[h].salle], ["Diffusion", played ? "Rediffusion et résumé sur DAZN" : BC(d) + ' <small><a href="https://lnb.fr" target="_blank" rel="noopener">à confirmer sur lnb.fr</a></small>'],
+    played ? ["Résumé vidéo", `<a href="${vid ? "https://www.youtube.com/watch?v=" + vid : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">${vid ? "Voir le résumé (DAZN)" : "Chercher le résumé sur YouTube"}</a>`] : ["Billetterie", `<a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a>`]]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  const bil = t => { let v = 0, l = 0, pf = 0, pa = 0; MATCHS.forEach(([, , x, xs, ys, y]) => { if (x === t) { xs > ys ? v++ : l++; pf += xs; pa += ys; } else if (y === t) { ys > xs ? v++ : l++; pf += ys; pa += xs; } }); const n = v + l || 1; return { v, l, pf: (pf / n).toFixed(1).replace(".", ","), pa: (pa / n).toFixed(1).replace(".", ",") }; };
+  $("cl").innerHTML = [h, a].flatMap(t => { const b = bil(t); return [`<div class="s"><b>${CLUBS[t].rank}e</b><span>${t}, classement</span></div>`, `<div class="s"><b>${b.v} V, ${b.l} D</b><span>${t}, bilan</span></div>`, `<div class="s"><b>${b.pf}</b><span>${t}, points marqués par match</span></div>`]; }).join("");
+  const code = t => Object.keys(TEAMS).find(c => TEAMS[c] === t);
+  const num = x => parseFloat(String(x).replace(",", ".")) || 0;
+  $("pj").innerHTML = [h, a].flatMap(t => Object.entries(STATS).filter(([, x]) => x.t === code(t)).sort((x, y) => num(y[1].v[1]) - num(x[1].v[1])).slice(0, 3)
+    .map(([k, x]) => `<div class="s"><b>${x.v[1]}</b><span><a href="joueur.html?p=${k}">${x.n}</a>, ${t}</span></div>`)).join("");
+  const rev = MATCHS.find(m => m[2] === a && m[5] === h), revN = A_VENIR.find(m => m[2] === a && m[3] === h);
+  if (rev) $("oth").innerHTML = `<h2>Autre confrontation</h2><ul><li class="fin"><a href="match.html?m=${encodeURIComponent(a + "|" + h)}">Journée ${rev[0]}, ${a} <b>${rev[3]} - ${rev[4]}</b> ${h}</a></li></ul>`;
+  else if (revN) $("oth").innerHTML = `<h2>Autre confrontation</h2><ul><li class="up"><a href="match.html?m=${encodeURIComponent(a + "|" + h)}">Journée ${revN[0]}, ${revN[1]}, ${a} contre ${h}</a></li></ul>`;
+}
+</script>
+</body>
+</html>

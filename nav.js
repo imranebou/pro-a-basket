@@ -1,0 +1,26 @@
+// Chrome commun : menu, pied de page, mode sombre, PWA. Inclus en fin de <body>.
+window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZN">${/^dim\. .* 19:00$/.test(d) ? `<img src="logos/diffuseurs/lequipe.png" alt="La Chaîne L'Équipe"><em>en clair</em>` : ""}</span>`;
+(function () {
+  const d = document, h = d.head, root = d.documentElement;
+  if (!d.querySelector('link[href="site.css"]')) h.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="site.css">');
+  h.insertAdjacentHTML("beforeend", '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1020">');
+  const saved = localStorage.getItem("theme");
+  root.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  const P = [["index.html", "Accueil"], ["live.html", "Direct"], ["calendrier.html", "Calendrier"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"]];
+  const M = [["resultats.html", "Résultats"], ["stats.html", "Statistiques"], ["diffusion.html", "Diffusion"], ["comparer.html", "Comparer"], ["favoris.html", "Favoris"]];
+  const L = P.concat(M);
+  const here = location.pathname.split("/").pop() || "index.html";
+  const nav = d.createElement("div"); nav.id = "nav";
+  const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
+  nav.innerHTML = `<a class="mark" href="index.html" aria-label="Betclic Élite, accueil"><img src="logos/ligue.svg" alt="Betclic Élite"></a>` + P.map(A).join("") + `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details><button id="tg" type="button"></button>`;
+  d.addEventListener("click", e => { const x = nav.querySelector("details"); if (x && !x.contains(e.target)) x.open = false; });
+  d.body.prepend(nav);
+  const lab = () => d.getElementById("tg").textContent = root.classList.contains("dark") ? "Mode clair" : "Mode sombre";
+  lab();
+  d.getElementById("tg").onclick = () => { localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light"); lab(); };
+  const f = d.createElement("footer"); f.className = "site";
+  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/ligue.svg" alt="Betclic Élite"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}<a href="https://lnb.fr" target="_blank" rel="noopener">lnb.fr</a><a href="https://basketguru.fr" target="_blank" rel="noopener">basketguru.fr</a></nav><small>Site indépendant, non affilié à la LNB. Données : basketguru.fr (mise à jour <span id="ft-mj"></span>). Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
+  d.body.append(f);
+  d.getElementById("ft-mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+})();

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement détaillé, Pro A</title>
+<meta name="description" content="Classement détaillé de la Betclic Élite.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Classement détaillé</h1></header>
+<main>
+  <div class="tw"><table id="tb"></table></div>
+  <p><small>Classement officiel : pourcentage de victoires (égalités départagées par le face-à-face). Points = 2 par victoire + 1 par défaite (calculé). Forme = 5 derniers matchs.</small></p>
+  <h2>Évolution de la place, journée après journée</h2>
+  <div class="bar"><select id="hl"><option value="">Choisir un club à mettre en avant</option></select></div>
+  <div class="ch" id="ch"></div>
+  <p><small>Place recalculée après chaque journée (pourcentage de victoires, puis différence de points) : approximation, les matchs reportés décalent un peu les courbes.</small></p>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const T = Object.keys(CLUBS).sort((a, b) => CLUBS[a].rank - CLUBS[b].rank);
+const S = {}; T.forEach(t => S[t] = { v: 0, d: 0, pf: 0, pa: 0, f: [] });
+const when = d => { const M = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"]; const m = /(\d+)\S* (\S+?)\.?$/.exec(d.replace(/^\S+ /, "")); const mo = M.findIndex(x => m && m[2].startsWith(x)); return (mo < 8 ? 12 : 0) + mo + (m ? m[1] / 40 : 0); };
+const order = MATCHS.map((m, i) => [when(m[1]), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => MATCHS[x[1]]);
+order.forEach(([j, d, h, hs, as, a]) => { for (const [t, f, c] of [[h, hs, as], [a, as, hs]]) { const s = S[t]; f > c ? s.v++ : s.d++; s.pf += f; s.pa += c; s.f.push(f > c); } });
+$("tb").innerHTML = "<tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>D</th><th>Pts</th><th>PM</th><th>PE</th><th>Diff</th><th>Forme</th></tr>" + T.map(t => { const s = S[t], df = s.pf - s.pa;
+  return `<tr><td>${CLUBS[t].rank}</td><td><a href="equipe.html?team=${encodeURIComponent(t)}"><img class="lg" src="logos/${LOGOS[t]}" alt="">${t}</a></td><td>${s.v + s.d}</td><td>${s.v}</td><td>${s.d}</td><td><b>${2 * s.v + s.d}</b></td><td>${s.pf}</td><td>${s.pa}</td><td class="${df >= 0 ? "pos" : "neg"}">${df > 0 ? "+" : ""}${df}</td><td>${s.f.slice(-5).map(w => `<i class="pip${w ? "" : " l"}"></i>`).join("")}</td></tr>`; }).join("");
+// évolution : place après chaque journée
+const J = Math.max(...MATCHS.map(m => m[0])), R = {}; T.forEach(t => R[t] = []);
+for (let n = 1; n <= J; n++) { const q = {}; T.forEach(t => q[t] = { v: 0, g: 0, df: 0 });
+  MATCHS.filter(m => m[0] <= n).forEach(([, , h, hs, as, a]) => { for (const [t, f, c] of [[h, hs, as], [a, as, hs]]) { const s = q[t]; s.g++; if (f > c) s.v++; s.df += f - c; } });
+  T.slice().sort((x, y) => (q[y].g ? q[y].v / q[y].g : 0) - (q[x].g ? q[x].v / q[x].g : 0) || q[y].df - q[x].df).forEach((t, i) => R[t].push(i + 1)); }
+const W = 640, H = 380, X = j => 30 + (j - 1) * (W - 60) / Math.max(1, J - 1), Y = r => 20 + (r - 1) * (H - 40) / 15;
+$("ch").innerHTML = `<svg viewBox="0 0 ${W} ${H}">` + [1, 4, 8, 12, 16].map(r => `<text x="2" y="${Y(r) + 4}" font-size="11">${r}</text><line x1="26" x2="${W - 10}" y1="${Y(r)}" y2="${Y(r)}"  />`).join("") +
+  Array.from({ length: J }, (_, i) => `<text x="${X(i + 1)}" y="${H - 2}" font-size="10" text-anchor="middle">${i + 1}</text>`).join("") +
+  T.map(t => `<polyline data-t="${t}" stroke="${COULEURS[t]}" points="${R[t].map((r, i) => X(i + 1) + "," + Y(r)).join(" ")}"><title>${t}</title></polyline>`).join("") + "</svg>";
+T.forEach(t => $("hl").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
+const hl = t => document.querySelectorAll("#ch polyline").forEach(p => { p.classList.toggle("on", p.dataset.t === t); if (p.dataset.t === t) p.parentNode.appendChild(p); });
+$("hl").onchange = e => hl(e.target.value); document.querySelectorAll("#ch polyline").forEach(p => p.onclick = () => { $("hl").value = p.dataset.t; hl(p.dataset.t); });
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

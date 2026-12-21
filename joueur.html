@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joueur, Pro A</title>
+<meta name="description" content="Statistiques de la saison du joueur.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><img id="ph" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><div id="in"></div><h1 id="n"></h1><p id="sub"></p><button id="fv"></button></header>
+<main>
+  <div class="grid" id="g"></div>
+  <h2>Face à la ligue</h2><div id="br"></div>
+  <p><small>Moyennes par match depuis le début de la saison 2026-2027, source : <a href="https://basketguru.fr/players">basketguru.fr</a> (données mises à jour le <span id="mj"></span>). Rang : seuls les joueurs ayant joué au moins 70 % des matchs de leur club sont classés (par points). Statistiques à jour de la date de récupération, pas en direct.</small></p>
+  <p><a id="cmp" href="comparer.html">Comparer avec un autre joueur</a></p>
+  <p><a id="back" href="index.html">Retour aux équipes</a></p>
+</main>
+<script src="stats.js"></script>
+<script src="data.js"></script>
+<script src="photos.js"></script>
+<script>
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const slug = new URLSearchParams(location.search).get("p");
+const p = STATS[slug];
+const $ = id => document.getElementById(id);
+$("mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+if (!p) { $("n").textContent = "Joueur introuvable"; }
+else {
+  const team = TEAMS[p.t] || p.t;
+  $("n").textContent = p.n;
+  $("cmp").href = "comparer.html?a=" + slug;
+  document.documentElement.style.setProperty("--c", COULEURS[team]);
+  const showIn = () => { $("ph").style.display = "none"; $("in").textContent = p.n.split(" ").map(w => w[0]).slice(0, 2).join(""); $("in").style.display = "flex"; };
+  if (PHOTOS[slug]) { $("ph").onerror = showIn; $("ph").src = PHOTOS[slug]; $("ph").style.display = "block"; } else showIn();
+  $("sub").innerHTML = `${p.p}, <a href="equipe.html?team=${encodeURIComponent(team)}">${team}</a>` + (p.r ? `, n°${p.r} des marqueurs` : "");
+  $("back").href = "equipe.html?team=" + encodeURIComponent(team);
+  $("back").textContent = "Retour à " + team;
+  // index dans v : 0 MJ,1 PTS,2 REB,3 PD,4 EVAL,5 MIN,... 8 %TIR,9 %3PT,10 3PM,11 3PA,12 %LF,13 INT,15 CTR,18 BP,19 FTE
+  const L = [[0,"Matchs joués"],[5,"Minutes"],[1,"Points"],[2,"Rebonds"],[3,"Passes décisives"],[4,"Évaluation"],[8,"% tirs"],[9,"% à 3 pts"],[12,"% lancers francs"],[10,"3 pts marqués"],[11,"3 pts tentés"],[13,"Interceptions"],[15,"Contres"],[18,"Balles perdues"],[19,"Fautes"]];
+  const FV = () => JSON.parse(localStorage.getItem("favPlayers") || "[]");
+  const fv = () => $("fv").textContent = FV().includes(slug) ? "Favori (retirer)" : "Ajouter aux favoris";
+  $("fv").onclick = () => { const l = FV(), i = l.indexOf(slug); i < 0 ? l.push(slug) : l.splice(i, 1); localStorage.setItem("favPlayers", JSON.stringify(l)); fv(); }; fv();
+  const num = x => parseFloat(String(x).replace(",", ".")) || 0;
+  $("br").innerHTML = [[1, "Points"], [2, "Rebonds"], [3, "Passes"], [13, "Interceptions"], [4, "Évaluation"]].map(([i, t]) => { const mx = Math.max(...Object.values(STATS).map(x => num(x.v[i]))) || 1, v = num(p.v[i]);
+    return `<div class="meter-l"><small>${t} : <b>${p.v[i] || 0}</b> (meilleur de la ligue : ${mx})</small><div class="meter"><i style="width:${Math.min(100, 100 * v / mx)}%"></i></div></div>`; }).join("");
+  $("g").innerHTML = L.map(([i, t]) => `<div class="s"><b>${p.v[i] || "—"}</b><span>${t}</span></div>`).join("");
+}
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

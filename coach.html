@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraîneur, Pro A</title>
+<meta name="description" content="Fiche de l'entraîneur.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><img id="ph" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt=""><div id="in"></div><h1 id="n"></h1><p id="sub"></p></header>
+<main>
+  <div class="grid" id="g"></div>
+  <h2>Présentation</h2>
+  <p class="bio" id="bio"></p>
+  <p><small id="src"></small></p>
+  <p><a id="back" href="index.html">Retour aux équipes</a></p>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const name = new URLSearchParams(location.search).get("c");
+const k = COACHS.find(c => c[0] === name);
+if (!k) { $("n").textContent = "Entraîneur introuvable"; }
+else {
+  const [n, club, photo, note] = k, c = CLUBS[club], info = COACH_INFO[n];
+  document.documentElement.style.setProperty("--c", COULEURS[club]);
+  $("n").textContent = n;
+  $("sub").innerHTML = `Entraîneur, <a href="equipe.html?team=${encodeURIComponent(club)}">${club}</a>` + (note ? ` (${note})` : "");
+  const showIn = () => { $("ph").style.display = "none"; $("in").textContent = n.split(" ").map(w => w[0]).slice(0, 2).join(""); $("in").style.display = "flex"; };
+  if (photo) { $("ph").onerror = showIn; $("ph").src = photo; $("ph").style.display = "block"; } else showIn();
+  let v = 0, d = 0;
+  MATCHS.forEach(([, , h, hs, as, a]) => { if (h === club) (hs > as ? v++ : d++); else if (a === club) (as > hs ? v++ : d++); });
+  const age = info && (info.texte.match(/né le (\d+(?:er)? \w+ \d{4})/) || [])[1];
+  $("g").innerHTML = [[c.rank + "e", "Classement du club"], [v + " V, " + d + " D", "Bilan du club"], [c.fond, "Club fondé en"]]
+    .map(([b, t]) => `<div class="s"><b>${b}</b><span>${t}</span></div>`).join("");
+  $("bio").textContent = info ? info.texte : "Aucune fiche Wikipédia trouvée pour cet entraîneur.";
+  $("src").innerHTML = info ? `Source : <a href="https://fr.wikipedia.org/wiki/${encodeURIComponent(info.titre)}">Wikipédia</a> (début de l'article). Photo : Wikipédia.` : "";
+  $("back").href = "equipe.html?team=" + encodeURIComponent(club);
+  $("back").textContent = "Retour à " + club;
+}
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

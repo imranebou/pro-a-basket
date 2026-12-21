@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Équipe, Pro A</title>
+<meta name="description" content="Fiche, statistiques, effectif et matchs du club.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><img id="lg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" style="display:none"><h1 id="t"></h1><button id="fv" title="Équipe favorite"></button></header>
+<main>
+  <h2>Fiche du club</h2>
+  <dl id="info"></dl>
+  <h2>Statistiques de l'équipe</h2>
+  <div class="grid" id="ts"></div>
+  <p id="fm"></p>
+  <h2>Joueurs</h2>
+  <p><small id="rl"></small></p>
+  <ul id="l"></ul>
+  <h2>Calendrier à venir</h2>
+  <ul id="f"></ul>
+  <p><small>Tous les matchs restants. Calendrier : <a href="https://basketguru.fr/calendrier">basketguru.fr</a>. Les matchs sans heure sont à date approximative.</small></p>
+  <h2>Matchs joués</h2>
+  <ul id="m"></ul>
+  <p><small>Source : <a href="https://basketguru.fr/resultats">basketguru.fr</a>. Résumés : chaîne DAZN France sur YouTube. Domicile = premier nom.</small></p>
+  <p><small>Fiches clubs et effectifs : Wikipédia, certains passages non vérifiés. Propriétaires : Wikipédia. Logos : Wikipédia, marques de leurs clubs.</small></p>
+  <p><small>Données mises à jour le <span id="mj"></span>.</small></p>
+  <p><a href="index.html">&larr; Retour aux équipes</a></p>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="nav.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+const team = new URLSearchParams(location.search).get("team");
+const c = CLUBS[team];
+$("t").textContent = team || "Équipe inconnue";
+if (c) {
+  document.documentElement.style.setProperty("--c", COULEURS[team]);
+  const bg = new Image(), u = "equipes/" + encodeURIComponent(team) + ".jpg"; // photo facultative: déposer equipes/<nom du club>.jpg
+  bg.onload = () => { const hd = document.querySelector("header"); hd.style.backgroundImage = `url("${u}")`; hd.classList.add("has-bg"); }; bg.src = u;
+  const fv = () => $("fv").textContent = localStorage.getItem("favTeam") === team ? "Mon équipe (retirer)" : "Définir comme mon équipe";
+  $("fv").onclick = () => { localStorage.getItem("favTeam") === team ? localStorage.removeItem("favTeam") : localStorage.setItem("favTeam", team); fv(); }; fv();
+  $("lg").src = "logos/" + LOGOS[team]; $("lg").style.display = "inline-block";
+  $("info").innerHTML = [["Classement officiel", c.rank + "e sur 16"], ["Propriétaire", c.owner], ["Entraîneur", COACHS.filter(k => k[1] === team && c.coach.includes(k[0])).map(k => `<a href="coach.html?c=${encodeURIComponent(k[0])}">${k[0]}</a>`).join(" ou ") || c.coach],
+    ["Capitaine", c.cap], ["Salle", c.salle], ["Fondation", c.fond], ["Site officiel", `<a href="${SITES[team]}" target="_blank" rel="noopener">${SITES[team].replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a>`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  const norm = s => s.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
+  const ALIAS = { "Patrick Mills": "Patty Mills", "Both Gach": "Both Tut Gach", "Mãozinha Pereira": "Joao Maozinha", "Yanis Mbuy": "Yanis Mbuy Kabuaya-Diondo", "Karl Zamatta": "Karl Chris Zamatta", "Michael Weathers": "Micheal Weathers", "Brice Eyaga Bidias": "Brice Eyaga", "Josh Mballa": "Joshua Mballa" };
+  const SL = {}; for (const [k, x] of Object.entries(STATS)) SL[norm(x.n)] = k;
+  const nameLink = n => { const k = SL[norm(ALIAS[n] || n.replace(/ \(.*\)/, ""))]; return k ? `<a href="joueur.html?p=${k}">${n}</a>` : n; };
+  const J = JOUEURS[team];
+  $("l").innerHTML = J ? J.p.map(([n, p, u]) => `<li><b>${u === "—" ? "" : "#" + u + " "}${nameLink(n)}</b> <small>${p}</small>${STATUTS[team + "|" + n] ? `<br><small><i>${STATUTS[team + "|" + n]}</i></small>` : ""}</li>`).join("") : "<li>Effectif 2026-2027 non trouvé.</li>";
+  $("rl").textContent = J ? "Saison : " + J.label : "";
+}
+const line = ([j, d, h, hs, as, a]) => { const won = (h === team) === (hs > as);
+  return `<li class="${won ? "w" : "d"}">J${j}, ${d}, <a href="match.html?m=${encodeURIComponent(h + "|" + a)}">${h} <b>${hs} - ${as}</b> ${a}</a><br><small>${VIDEOS[h + "|" + a] ? `<a href="https://www.youtube.com/watch?v=${VIDEOS[h + "|" + a]}" target="_blank" rel="noopener">Voir le résumé (DAZN)</a>` : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">Chercher le résumé sur YouTube</a>`}</small></li>`; };
+const mine = m => m[2] === team || m[5] === team;
+$("m").innerHTML = MATCHS.filter(mine).reverse().map(line).join("") || "<li>Aucun match trouvé.</li>";
+$("f").innerHTML = A_VENIR.filter(m => m[2] === team || m[3] === team)
+  .map(([j, d, h, a]) => `<li class="up">J${j}, ${d}, <a href="match.html?m=${encodeURIComponent(h + "|" + a)}">${h} – ${a}</a> ${BC(d)}<br><small><a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a>${h === "Boulazac Basket" ? " (page d'accueil du club, billetterie non trouvée)" : ""}</small></li>`).join("") || "<li>Aucun match trouvé.</li>";
+
+{ // statistiques collectives, calculées depuis les résultats
+  const MOIS = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
+  const when = d => { const [, j, m] = d.match(/(\d+)(?:er)? (\S+?)\.?(?: |$)/) || []; const i = MOIS.findIndex(x => m && m.startsWith(x)); return (i < 8 ? 1 : 0) * 1000 + i * 40 + (+j || 0); };
+  const g = MATCHS.filter(m => m[2] === team || m[5] === team).sort((a, b) => when(a[1]) - when(b[1]));
+  const r = g.map(([j, , h, hs, as, a]) => h === team ? { pf: hs, pa: as, dom: true } : { pf: as, pa: hs, dom: false });
+  if (r.length) {
+    const avg = k => (r.reduce((s, x) => s + x[k], 0) / r.length).toFixed(1).replace(".", ",");
+    const dif = ((r.reduce((s, x) => s + x.pf - x.pa, 0)) / r.length).toFixed(1).replace(".", ",");
+    const bil = f => { const x = r.filter(f); return x.filter(y => y.pf > y.pa).length + " V, " + x.filter(y => y.pf < y.pa).length + " D"; };
+    $("ts").innerHTML = [[avg("pf"), "Points marqués / match"], [avg("pa"), "Points encaissés / match"], [(dif > 0 ? "+" : "") + dif, "Écart moyen"],
+      [bil(x => x.dom), "À domicile"], [bil(x => !x.dom), "À l'extérieur"], [(r.filter(x => x.pf > x.pa).length / r.length * 100).toFixed(0) + " %", "Victoires"]]
+      .map(([b, t]) => `<div class="s"><b>${b}</b><span>${t}</span></div>`).join("");
+    const f5 = r.slice(-5).map(x => x.pf > x.pa);
+    let serie = 0; for (let i = r.length - 1; i >= 0 && (r[i].pf > r[i].pa) === (r[r.length - 1].pf > r[r.length - 1].pa); i--) serie++;
+    $("fm").innerHTML = "Forme (5 derniers) : " + f5.map(w => `<span class="f${w ? "" : " d"}">${w ? "V" : "D"}</span>`).join("") +
+      `<br><small>Série en cours : ${serie} ${r[r.length - 1].pf > r[r.length - 1].pa ? "victoire" : "défaite"}${serie > 1 ? "s" : ""}</small>`;
+  }
+}
+</script>
+</body>
+</html>

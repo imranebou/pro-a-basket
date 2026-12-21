@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement des joueurs, Pro A</title>
+<meta name="description" content="Classement de tous les joueurs de la Betclic Élite.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Classement des joueurs</h1></header>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Nom du joueur…">
+    <select id="eq"><option value="">Toutes les équipes</option></select>
+    <label><input type="checkbox" id="cl" checked> Classés seulement</label>
+  </div>
+  <div class="wrap"><table><thead id="h"></thead><tbody id="b"></tbody></table></div>
+  <p><small>Moyennes par match, saison 2026-2027. Clic sur une colonne pour trier. « Classés » : joueurs ayant disputé au moins 70 % des matchs de leur club. Source : <a href="https://basketguru.fr/players">basketguru.fr</a>, données mises à jour le <span id="mj"></span>.</small></p>
+</main>
+<script src="stats.js"></script>
+<script src="data.js"></script>
+<script src="photos.js"></script>
+<script>
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const $ = id => document.getElementById(id);
+$("mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+const num = s => parseFloat(String(s).replace(",", ".").replace("%", "")) || 0;
+// [titre, index dans v]
+const COLS = [["MJ", 0], ["MIN", 5], ["PTS", 1], ["REB", 2], ["PD", 3], ["ÉVAL", 4], ["%TIR", 8], ["%3PT", 9], ["%LF", 12], ["INT", 13], ["CTR", 15]];
+let sort = 2, dir = -1;
+Object.values(TEAMS).sort().forEach(t => $("eq").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
+$("h").innerHTML = "<tr><th>#</th><th>Joueur</th><th>Équipe</th>" + COLS.map(([t], i) => `<th data-i="${i}">${t}</th>`).join("") + "</tr>";
+$("h").querySelectorAll("th[data-i]").forEach(th => th.onclick = () => { const i = +th.dataset.i; dir = sort === i ? -dir : -1; sort = i; draw(); });
+function draw() {
+  const q = $("q").value.toLowerCase(), eq = $("eq").value;
+  const rows = Object.entries(STATS).filter(([, x]) => (!eq || TEAMS[x.t] === eq) && (!$("cl").checked || x.r) && x.n.toLowerCase().includes(q))
+    .sort((a, b) => dir * (num(a[1].v[COLS[sort][1]]) - num(b[1].v[COLS[sort][1]])));
+  $("b").innerHTML = rows.map(([k, x], i) => `<tr><td>${i + 1}</td><td><a href="joueur.html?p=${k}">${PHOTOS[k] ? `<img src="${PHOTOS[k]}" alt="" loading="lazy" style="width:28px;height:28px;object-fit:cover;object-position:top;margin-right:var(--space-xs)">` : ""}${x.n}</a></td><td>${TEAMS[x.t]}</td>` +
+    COLS.map(([, j]) => `<td>${x.v[j] || "—"}</td>`).join("") + "</tr>").join("") || "<tr><td colspan=14>Aucun joueur.</td></tr>";
+  $("h").querySelectorAll("th[data-i]").forEach(th => th.classList.toggle("on", +th.dataset.i === sort));
+}
+["q", "eq", "cl"].forEach(i => $(i).addEventListener("input", draw));
+draw();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

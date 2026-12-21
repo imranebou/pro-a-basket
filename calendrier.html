@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier, Pro A</title>
+<meta name="description" content="Tous les matchs de la Betclic Élite avec diffusion.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Calendrier</h1></header>
+<main>
+  <div class="bar"><select id="eq"><option value="">Toutes les équipes</option></select>
+  <select id="ty"><option value="">Joués et à venir</option><option value="j">Joués</option><option value="v">À venir</option></select></div>
+  <div id="out"></div>
+  <p><small>Source basketguru.fr, mis à jour le <span id="mj"></span>. Joués : lien vers le résumé vidéo. À venir : billetterie du club qui reçoit et diffuseur : DAZN diffuse tous les matchs, et un match par journée (le dimanche à 19h) passe aussi en clair sur La Chaîne L'Équipe (<a href="https://www.basketeurope.com/le-programme-tv-betclic-elite-et-euroleague-le-grand-retour/" target="_blank" rel="noopener">source</a>). Règle appliquée aux horaires connus ; les dates “vers le…” n’ont pas encore de créneau.</small></p>
+</main>
+<script src="data.js"></script>
+<script src="nav.js"></script>
+<script>
+const lg = t => `<img src="logos/${LOGOS[t]}" alt="" class="lgs">`;
+const $ = id => document.getElementById(id);
+$("mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+Object.keys(CLUBS).sort().forEach(t => $("eq").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
+const p = new URLSearchParams(location.search); if (p.get("team")) $("eq").value = p.get("team"); if (p.get("ty")) $("ty").value = p.get("ty");
+function draw() {
+  const t = $("eq").value, ty = $("ty").value, by = {};
+  const ok = (h, a) => !t || h === t || a === t;
+  const mk = (h, a) => "match.html?m=" + encodeURIComponent(h + "|" + a);
+  if (ty !== "v") MATCHS.forEach(([j, d, h, hs, as, a]) => { if (!ok(h, a)) return; const cl = t ? ((h === t) === (hs > as) ? "w" : "d") : "fin";
+    (by[j] ||= []).push(`<li class="${cl}">${d}, <a href="${mk(h, a)}">${lg(h)}${h} <b>${hs} - ${as}</b> ${lg(a)}${a}</a><br><small><a href="${VIDEOS[h + "|" + a] ? "https://www.youtube.com/watch?v=" + VIDEOS[h + "|" + a] : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">Résumé vidéo</a></small></li>`); });
+  if (ty !== "j") A_VENIR.forEach(([j, d, h, a]) => ok(h, a) && (by[j] ||= []).push(`<li class="up">${d}, <a href="${mk(h, a)}">${lg(h)}${h} – ${lg(a)}${a}</a><br><small><a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a></small> ${BC(d)} <small><a href="https://lnb.fr" target="_blank" rel="noopener">à confirmer sur lnb.fr</a></small></li>`));
+  $("out").innerHTML = Object.keys(by).sort((x, y) => x - y).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun match.</p>";
+}
+$("eq").onchange = $("ty").onchange = draw; draw();
+</script>
+</body>
+</html>
