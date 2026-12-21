@@ -12,7 +12,7 @@ window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZ
   const here = location.pathname.split("/").pop() || "index.html";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<a class="mark" href="index.html" aria-label="Betclic Élite, accueil"><img src="logos/ligue.svg" alt="Betclic Élite"></a>` + P.map(A).join("") + `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details><button id="tg" type="button"></button>`;
+  nav.innerHTML = `<a class="mark" href="elite2.html" aria-label="Betclic Élite, voir l’Élite 2" title="Voir l’Élite 2"><img src="logos/ligue.svg" alt="Betclic Élite"></a>` + P.map(A).join("") + `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details><button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { const x = nav.querySelector("details"); if (x && !x.contains(e.target)) x.open = false; });
   d.body.prepend(nav);
   const lab = () => d.getElementById("tg").textContent = root.classList.contains("dark") ? "Mode clair" : "Mode sombre";

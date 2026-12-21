@@ -239,3 +239,5 @@ html.dark .figs b, html.dark .s b, html.dark .scorers .pts { color: var(--color-
 #wipe { position: fixed; inset: 0; z-index: var(--z-toast); background: var(--color-accent); border-right: var(--space-sm) solid var(--color-blue); transform: translateX(-102%); transition: transform var(--dur-long) var(--ease-in-out); pointer-events: none; }
 #wipe.cover { transform: translateX(0); pointer-events: auto; }
 #wipe.out { transform: translateX(102%); }
+
+body > header.e2 img { width: auto; height: 120px; max-width: 100%; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-sm) var(--space-md); }
