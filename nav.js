@@ -22,5 +22,17 @@ window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZ
   f.innerHTML = `<div class="in"><div class="mark"><img src="logos/ligue.svg" alt="Betclic Élite"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}<a href="https://lnb.fr" target="_blank" rel="noopener">lnb.fr</a><a href="https://basketguru.fr" target="_blank" rel="noopener">basketguru.fr</a></nav><small>Site indépendant, non affilié à la LNB. Données : basketguru.fr (mise à jour <span id="ft-mj"></span>). Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
   d.body.append(f);
   d.getElementById("ft-mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+  // transition de page : un rideau rouge (liseré bleu) balaie l'écran quand on change d'onglet
+  const w = d.createElement("div"); w.id = "wipe"; d.body.append(w);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (sessionStorage.getItem("wipe") && !reduce) {
+    sessionStorage.removeItem("wipe"); w.style.transition = "none"; w.classList.add("cover");
+    void w.offsetWidth; setTimeout(() => { w.style.transition = ""; w.classList.remove("cover"); w.classList.add("out"); }, 40);
+  }
+  addEventListener("pageshow", e => { if (e.persisted) { w.className = ""; sessionStorage.removeItem("wipe"); } });
+  d.addEventListener("click", e => {
+    const a = e.target.closest("#nav a, footer.site a"); if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname && a.search === location.search) return;
+    e.preventDefault(); sessionStorage.setItem("wipe", "1"); w.className = "cover"; setTimeout(() => location.href = a.href, 380);
+  });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 })();
