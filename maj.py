@@ -267,3 +267,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # autres ligues, puis mise en ligne : une erreur ici ne bloque pas la mise à jour principale
+    import subprocess
+    for cmd in ([sys.executable, os.path.join(HERE, "maj_ligues.py")], [os.path.join(HERE, "publier.sh")]):
+        try:
+            subprocess.run(cmd, cwd=HERE, timeout=1800)
+        except Exception as e:
+            print("Échec :", cmd[-1], e)

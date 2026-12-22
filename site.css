@@ -290,3 +290,10 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
 #nav form.sr { display: flex; align-items: center; gap: var(--space-xs); }
 #nav form.sr button.lp { margin: 0; padding: var(--space-xs); display: grid; place-items: center; }
 #nav form.sr + button { margin-left: 0; }
+@media (max-width: 40rem) {
+  #nav .comps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #nav .comps > a { flex: none; padding: var(--space-2xs) var(--space-xs); font-size: var(--text-sm); }
+  #nav form.sr { flex: 1 1 100%; }
+  #nav form.sr input { flex: 1; width: auto; }
+  .sheet table, main table { display: block; overflow-x: auto; }
+}
