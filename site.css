@@ -372,3 +372,14 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 .jr .jour { grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm); }
 .jr .jour .sb { padding: var(--space-sm); gap: var(--space-2xs); } .jr .jour .sb .t { grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--space-xs); } .jr .jour .sb img { height: 22px; width: 22px; padding: 1px; }
 @media (max-width: 56rem) { .jr .cols { grid-template-columns: minmax(0, 1fr); } }
+.jr .flt { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 0 var(--space-lg); }
+.jr .sb.soon { border-color: var(--color-accent-deep); } .jr .sb small em { font-style: normal; color: var(--color-accent); font-weight: 700; }
+.jr .sem small { color: var(--color-muted); }
+/* loupe à l'intérieur du champ de recherche */
+#nav form.sr { position: relative; gap: 0; }
+#nav form.sr input { padding-right: 2.4rem; }
+#nav form.sr button.lp { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); border: 0; background: none; }
+/* entrée douce des cartes, sans effet pour qui préfère moins de mouvement */
+@keyframes monte { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .jr .sb, .jr .art, .jr .dbyc { animation: monte var(--dur-long, 400ms) var(--ease-in-out, ease-out) both; } .jr .art:nth-child(2), .jr .sb:nth-child(2) { animation-delay: 60ms; } .jr .art:nth-child(3), .jr .sb:nth-child(3) { animation-delay: 120ms; } }
+#hl { margin: 0; padding: var(--space-xs) var(--gutter); background: var(--color-accent-deep); color: var(--color-accent-ink); font-size: var(--text-sm); text-align: center; } #hl[hidden] { display: none; }

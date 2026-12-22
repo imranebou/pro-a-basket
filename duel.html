@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face-à-face, Pro A</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1 id="t">Face-à-face</h1></header>
+<main class="jr">
+  <div class="figs" id="eq"></div>
+  <section><h3>Face-à-face cette saison</h3><div class="sbs jour" id="fa"></div></section>
+  <section><h3 id="r1"></h3><div class="sbs jour" id="m1"></div></section>
+  <section><h3 id="r2"></h3><div class="sbs jour" id="m2"></div></section>
+</main>
+<script src="ligues.js"></script>
+<script src="nav.js"></script>
+<script>
+  const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search), k = qs.get("l"), a = qs.get("a"), b = qs.get("b"), l = LIGUES[k];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), dt = s => s.split("-").reverse().join("/");
+  if (!l || !a || !b) { $("t").textContent = "Match introuvable"; }
+  else {
+    document.title = a + " – " + b + ", Pro A"; $("t").textContent = a + " – " + b;
+    const ms = l.matchs.slice().sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])), logo = c => l.logos[c] ? `<img src="${esc(l.logos[c])}" alt="">` : "<span></span>";
+    const rows = Object.values(l.classement).flat(), rg = c => { const r = rows.find(x => x[1] === c); return r ? r : null; };
+    const sb = m => { const ok = m[4] !== null; return `<a class="sb" href="duel.html?l=${k}&a=${encodeURIComponent(m[3])}&b=${encodeURIComponent(m[6])}"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small><span class="t${ok && m[4] > m[5] ? " win" : ""}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${ok && m[5] > m[4] ? " win" : ""}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
+    $("eq").innerHTML = [a, b].map(c => { const r = rg(c); return `<div><b>${r ? r[0] + "e" : "—"}</b><span><a href="ligue.html?l=${k}&p=club&c=${encodeURIComponent(c)}">${esc(c)}</a>${r ? `, ${r[4]} V ${r[5]} D` : ""}<br>${FORME(ms, c) || ""}</span></div>`; }).join("");
+    const fa = ms.filter(m => (m[3] === a && m[6] === b) || (m[3] === b && m[6] === a)); $("fa").innerHTML = fa.map(sb).join("") || "<p>Aucune rencontre dans les données.</p>";
+    [[a, "r1", "m1"], [b, "r2", "m2"]].forEach(([c, h, g]) => { const n = ms.filter(m => m[4] === null && (m[3] === c || m[6] === c)).slice(0, 3); $(h).textContent = "Prochains matchs de " + c; $(g).innerHTML = n.map(sb).join("") || "<p>Aucun match à venir.</p>"; });
+  }
+</script>
+</body>
+</html>

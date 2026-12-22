@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>État des données, Pro A</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>État des données</h1></header>
+<main class="jr">
+  <p class="lead" id="g"></p>
+  <table id="t"></table>
+  <p><small>Les données se mettent à jour chaque matin. Une ligue en rouge n’a aucun résultat récent : sa collecte est peut-être bloquée.</small></p>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="ligues.js"></script>
+<script src="articles.js"></script>
+<script src="nav.js"></script>
+<script>
+  const J = TOUS(), auj = new Date().toISOString().slice(0, 10), dt = s => s.split("-").reverse().join("/");
+  const lignes = ["Betclic Élite", ...Object.keys(LIGUES).filter(k => k[0] !== "_").map(k => LIGUES[k].nom)].map(lg => {
+    const ms = J.filter(m => m[2] === lg), fait = ms.filter(m => m[4] !== null).sort((x, y) => (y[0] + y[1]).localeCompare(x[0] + x[1])), l = LIGUES[Object.keys(LIGUES).find(k => LIGUES[k].nom === lg)];
+    const der = fait[0] && fait[0][0], age = der ? Math.round((new Date(auj) - new Date(der)) / 864e5) : null;
+    return { lg, n: ms.length, fait: fait.length, der, age, j: l ? l.joueurs.length : Object.keys(STATS).length };
+  });
+  document.getElementById("g").textContent = "Dernière mise à jour : " + (typeof LAST_UPDATE !== "undefined" ? LAST_UPDATE : "inconnue") + " (Betclic Élite), " + LIGUES._maj + " (autres ligues).";
+  document.getElementById("t").innerHTML = "<tr><th>Ligue</th><th>Matchs</th><th>Joués</th><th>Dernier résultat</th><th>Joueurs</th></tr>" + lignes.map(r => `<tr${r.age === null || r.age > 5 ? ' class="neg"' : ""}><td>${r.lg}</td><td>${r.n}</td><td>${r.fait}</td><td>${r.der ? dt(r.der) + " (il y a " + r.age + " j)" : "aucun"}</td><td>${r.j}</td></tr>`).join("");
+</script>
+</body>
+</html>

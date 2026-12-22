@@ -17,7 +17,7 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   root.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
   let P = [["elite.html", "Accueil"], ["live.html", "Direct"], ["diffusion.html", "Diffusion"], ["resultats.html", "Résultats"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"], ["recherche.html", "Recherche"]];
   let M = [["calendrier.html", "Calendrier"], ["stats.html", "Statistiques"], ["comparer.html", "Comparer"], ["favoris.html", "Favoris"]];
-  const L = P.concat(M, [["archives.html", "Archives"]]);
+  const L = P.concat(M, [["archives.html", "Archives"], ["statut.html", "État des données"]]);
   let here = location.pathname.split("/").pop() || "index.html";
   if (here === "index.html") { here = ""; P = []; M = []; } // accueil du site : pas d'onglets de section
   if (here === "ligue.html") { // page d'une autre ligue : ses propres onglets
@@ -52,6 +52,8 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   });
   d.getElementById("sh").onclick = e => { e.preventDefault(); const t = d.title, u = location.href, a = e.target;
     navigator.share ? navigator.share({ title: t, url: u }).catch(() => {}) : navigator.clipboard.writeText(u).then(() => { a.textContent = "Lien copié"; setTimeout(() => a.textContent = "Partager cette page", 2000); }); };
+  // FORME(matchs, club, n) : pastilles V/D des n derniers résultats ; matchs = [date, heure, journée, domicile, score dom., score ext., extérieur]
+  window.FORME = (ms, c, k = 5) => ms.filter(m => m[4] !== null && (m[3] === c || m[6] === c)).slice(-k).map(m => { const w = (m[3] === c) === (m[4] > m[5]); return `<span class="f${w ? "" : " d"}" title="${m[3]} ${m[4]}-${m[5]} ${m[6]}">${w ? "V" : "D"}</span>`; }).join("");
   // ICS("titre", "AAAA-MM-JJ", "hh:mm", "lieu") : fichier .ics à ouvrir dans l'agenda du téléphone
   window.ICS = (t, j, h, lieu) => { const s = new Date(j + "T" + h), z = x => x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0") + "T" + String(x.getHours()).padStart(2, "0") + String(x.getMinutes()).padStart(2, "0") + "00", e = new Date(+s + 72e5);
     const a = document.createElement("a"); a.download = "match.ics"; a.href = URL.createObjectURL(new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:" + z(s) + t.length + "@probasket\r\nDTSTAMP:" + z(new Date()) + "\r\nDTSTART:" + z(s) + "\r\nDTEND:" + z(e) + "\r\nSUMMARY:" + t + "\r\nLOCATION:" + (lieu || "") + "\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"], { type: "text/calendar" })); a.click(); };
@@ -76,5 +78,8 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
     const o = ligue && ligue !== comp ? { l: ligue } : a.classList.contains("home") ? { t: "Accueil" } : { l: ligue || comp, t: a.textContent.trim() };
     sessionStorage.setItem("wipe", JSON.stringify(o)); w.className = "cover"; show(o); setTimeout(() => location.href = a.href, 650);
   });
+  // hors ligne : on le dit, les données affichées sont celles du dernier passage
+  const hl = d.createElement("p"); hl.id = "hl"; hl.setAttribute("role", "status"); hl.textContent = "Vous êtes hors ligne : les données affichées datent de votre dernière visite."; hl.hidden = navigator.onLine; d.body.prepend(hl);
+  addEventListener("offline", () => hl.hidden = false); addEventListener("online", () => hl.hidden = true);
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 })();

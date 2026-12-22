@@ -81,7 +81,7 @@
 
   // calendrier : cartes de score
   const sb = m => { const ok = m[4] !== null, h = ok && m[4] > m[5], a = ok && m[5] > m[4];
-    return `<a class="sb" href="${club(m[3])}"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small>` +
+    return `<a class="sb" href="duel.html?l=${cle}&a=${encodeURIComponent(m[3])}&b=${encodeURIComponent(m[6])}"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small>` +
       `<span class="t${h ? " win" : ""}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${a ? " win" : ""}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
   const li = sb;
   $("re").outerHTML = `<div class="sbs" id="re">${jou.slice().reverse().slice(0, 24).map(sb).join("") || "<p>Aucun résultat</p>"}</div>`;
@@ -109,6 +109,7 @@
   if (pg === "club") {
     const c = qs.get("c") || "", b = bil(c);
     document.title = c + ", " + l.nom; $("cn").innerHTML = (l.logos[c] ? `<img class="lgl" src="${esc(l.logos[c])}" alt="">` : "") + esc(c);
+    $("cn").insertAdjacentHTML("afterend", `<p>Forme : ${FORME(l.matchs.slice().sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])), c) || "aucun match joué"}</p>`);
     const FK = cle + "|" + c, FC = () => JSON.parse(localStorage.getItem("favClubs") || "[]");
     $("cn").insertAdjacentHTML("afterend", `<p><button type="button" class="btn" id="fv"></button></p>`);
     const fv = () => $("fv").textContent = FC().includes(FK) ? "Dans mes favoris (retirer)" : "Ajouter aux favoris";
