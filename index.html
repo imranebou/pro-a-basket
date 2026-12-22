@@ -13,10 +13,11 @@
   <div class="cols">
     <div class="col">
       <article id="une" hidden><small id="une-l"></small><h2 id="une-t"></h2><p id="une-p"></p></article>
+      <section id="inf" hidden><h3>Infos du jour</h3><ul id="inf-l"></ul></section>
       <section><h3>Derniers résultats</h3><ul id="res"></ul></section>
     </div>
     <div class="col">
-      <section><h3 id="auj-t"></h3><ul id="auj-l"></ul></section>
+      <section><h3 id="auj-t"></h3><div class="sbs" id="auj-l"></div></section>
     </div>
     <div class="col">
       <section><h3>En tête des classements</h3><ul id="tete"></ul></section>
@@ -37,10 +38,10 @@
 
   // tous les matchs, toutes ligues : [date, heure, ligue, domicile, score dom., score ext., extérieur, lien]
   const iso = d => { const m = /(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(FR(d)); return m ? [m[3] + "-" + m[2] + "-" + m[1], m[4] || ""] : null; };
-  const mu = (a, b) => "match.html?m=" + encodeURIComponent(a + "|" + b), J = [];
-  MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, as, bs, b, mu(a, b)]); });
-  A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, null, null, b, mu(a, b)]); });
-  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => J.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier"])));
+  const bl = t => typeof LOGOS !== "undefined" && LOGOS[t] ? "logos/" + LOGOS[t] : "", mu = (a, b) => "match.html?m=" + encodeURIComponent(a + "|" + b), J = [];
+  MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, as, bs, b, mu(a, b), bl(a), bl(b)]); });
+  A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, null, null, b, mu(a, b), bl(a), bl(b)]); });
+  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => J.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier", l.logos[m[3]] || "", l.logos[m[6]] || ""])));
   const faits = J.filter(m => m[4] !== null && m[0] <= auj).sort((x, y) => (y[0] + y[1]).localeCompare(x[0] + x[1]));
   const ligne = m => `<li><a href="${m[7]}"><b>${e(m[2])}</b> ${m[4] !== null ? `${e(m[3])} <em>${m[4]}-${m[5]}</em> ${e(m[6])}` : `${e(m[3])} contre ${e(m[6])}`}</a></li>`;
 
@@ -60,9 +61,33 @@
   const jour = J.some(m => m[0] === auj) ? auj : J.map(m => m[0]).filter(d => d > auj).sort()[0];
   if (jour) {
     $("auj-t").textContent = jour === auj ? "Aujourd’hui" : "Prochains matchs, " + dt(jour);
-    $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(m => ligne(m).replace("</b>", `</b> <small>${m[1]}</small>`)).join("");
+    const im = u => u ? `<img src="${e(u)}" alt="">` : "<span></span>";
+    $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(m => { const ok = m[4] !== null;
+      return `<a class="sb" href="${m[7]}"><small>${ok ? "" : `<b class="hr">${m[1]}</b>, `}<strong>${e(m[2])}</strong></small><span class="t${ok && m[4] > m[5] ? " win" : ""}">${im(m[8])}<b>${e(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${ok && m[5] > m[4] ? " win" : ""}">${im(m[9])}<b>${e(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; }).join("");
   }
 
+  // infos du jour : derbys (même région), chocs, séries en cours
+  const DEP = { IDF: "75 77 78 91 92 93 94 95", HDF: "02 59 60 62 80", NOR: "14 27 50 61 76", BRE: "22 29 35 56", PDL: "44 49 53 72 85", CVL: "18 28 36 37 41 45", BFC: "21 25 39 58 70 71 89 90", GES: "08 10 51 52 54 55 57 67 68 88", NAQ: "16 17 19 23 24 33 40 47 64 79 86 87", OCC: "09 11 12 30 31 32 34 46 48 65 66 81 82", ARA: "01 03 07 15 26 38 42 43 63 69 73 74", PACA: "04 05 06 13 83 84", COR: "20" };
+  const RN = { IDF: "Île-de-France", HDF: "Hauts-de-France", NOR: "Normandie", BRE: "Bretagne", PDL: "Pays de la Loire", CVL: "Centre-Val de Loire", BFC: "Bourgogne-Franche-Comté", GES: "Grand Est", NAQ: "Nouvelle-Aquitaine", OCC: "Occitanie", ARA: "Auvergne-Rhône-Alpes", PACA: "Provence-Alpes-Côte d’Azur", COR: "Corse" };
+  const DR = {}; Object.entries(DEP).forEach(([r, ds]) => ds.split(" ").forEach(d => DR[d] = r));
+  // clubs sans adresse dans les données : région à la main (ville du club)
+  const REG = { "Paris Basketball": "IDF", "Nanterre 92": "IDF", "Le Mans Sarthe Basket": "PDL", "LDLC ASVEL": "ARA", "JDA Dijon": "BFC", "Chorale Roanne": "ARA", "SIG Strasbourg": "GES", "Cholet Basket": "PDL", "Élan Chalon": "BFC", "SLUC Nancy": "GES", "Boulazac Basket": "NAQ", "JL Bourg": "ARA", "Saint-Quentin BB": "HDF", "Élan Béarnais": "NAQ", "BCM Gravelines-Dunkerque": "HDF", "Limoges CSP": "NAQ",
+    "Orléans": "CVL", "Antibes": "PACA", "Nantes": "PDL", "Hyères-Toulon": "PACA", "Blois": "CVL", "Denain": "HDF", "Châlons-Reims": "GES", "Quimper": "BRE", "Poitiers": "NAQ", "Vichy": "ARA", "Levallois": "IDF", "Rouen": "NOR", "Evreux": "NOR", "Caen": "NOR", "SCABB Saint-Étienne Métropole": "ARA", "Aix-Maurienne": "ARA", "Le Havre": "NOR", "Fos-sur-Mer": "PACA", "La Rochelle": "NAQ", "Gries-Souffel": "GES",
+    "Tours": "CVL", "Val de Seine": "IDF", "Salon-De-Provence": "PACA", "Laval": "PDL", "Pôle France": "IDF", "Fougères": "BRE" };
+  const region = (lg, c) => { if (REG[c]) return REG[c]; const f = Object.values(LIGUES).map(l => l.clubs && l.clubs[c]).find(x => x && x.adresse), cp = f && /\b(\d{5})\b/.exec(f.adresse); return cp ? DR[cp[1].slice(0, 2)] : null; };
+  const rang = {}; Object.entries(CLUBS).forEach(([c, v]) => rang["Betclic Élite|" + c] = v.rank);
+  Object.values(LIGUES).forEach(l => l.classement && Object.values(l.classement).forEach(rs => rs.forEach(r => rang[l.nom + "|" + r[1]] = r[0])));
+  const serie = (lg, c, avant) => { const mm = faits.filter(m => m[2] === lg && m[0] < avant && (m[3] === c || m[6] === c)); let s = 0, v = null;
+    for (const m of mm) { const g = (m[3] === c) === (m[4] > m[5]); if (v === g) s++; else { v = g; s = 1; } } return [s, v]; };
+  const inf = [];
+  J.filter(m => m[0] === jour).forEach(m => { const [, , lg, a, , , b, u] = m, ra = region(lg, a), rb = region(lg, b), pa = rang[lg + "|" + a], pb = rang[lg + "|" + b];
+    if (ra && ra === rb) inf.push([0, u, "Derby régional", `${a} contre ${b}`, RN[ra], lg]);
+    if (pa && pb && pa <= 4 && pb <= 4) inf.push([1, u, "Choc au sommet", `${a} (${pa}e) contre ${b} (${pb}e)`, "", lg]);
+    else if (pa === 1 || pb === 1) inf.push([2, u, "Le leader en jeu", `${pa === 1 ? a : b} contre ${pa === 1 ? b : a}`, "", lg]);
+    [a, b].forEach(c => { const [s, v] = serie(lg, c, jour); if (s >= 5) inf.push([3, u, v ? "Série de victoires" : "Série de défaites", `${c} reste sur ${s} ${v ? "victoires" : "défaites"} de suite`, "", lg]); }); });
+  if (inf.length) {
+    $("inf-l").innerHTML = inf.sort((x, y) => x[0] - y[0]).slice(0, 10).map(([, u, t, x, r, lg]) => `<li><a href="${u}"><b>${t}</b> ${e(x)}${r ? ` <small>${r}</small>` : ""} <small>${e(lg)}</small></a></li>`).join(""); $("inf").hidden = false;
+  }
   // en tête des classements
   const tete = [], bilan = t => { let v = 0, d = 0; MATCHS.forEach(m => { if (m[2] === t) m[3] > m[4] ? v++ : d++; else if (m[5] === t) m[4] > m[3] ? v++ : d++; }); return v + "-" + d; };
   const c1 = Object.keys(CLUBS).find(c => CLUBS[c].rank === 1);
