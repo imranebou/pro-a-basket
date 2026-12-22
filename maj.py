@@ -47,12 +47,13 @@ def photos_locales(photos):
     d = os.path.join(HERE, "photos_j"); os.makedirs(d, exist_ok=True)
     for slug, url in list(photos.items()):
         f = os.path.join(d, slug + ".png")
-        if not os.path.exists(f):
+        if not os.path.exists(f) or os.path.getsize(f) == 0:
             try:
                 time.sleep(0.3)
                 open(f, "wb").write(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read())
             except Exception as e:
                 print("  photo non téléchargée", slug, e); continue
+        if os.path.getsize(f) == 0: del photos[slug]; os.remove(f); continue  # image vide : pas de photo plutôt qu'une image cassée
         photos[slug] = "photos_j/" + slug + ".png"
     return photos
 
