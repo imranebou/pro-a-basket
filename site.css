@@ -387,3 +387,7 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 .sb .dif a { display: inline-flex; align-items: center; gap: var(--space-2xs); }
 #ou { color: var(--color-muted); max-width: 52rem; }
 .f, .f.d { color: var(--color-band); }
+
+/* images créées : fond à la couleur de la ligue */
+.dby { --lgc: var(--color-blue); --lgd: color-mix(in oklab, var(--lgc) 65%, var(--color-band)); }
+.dby.lg-elite { --lgc: var(--wipe-elite); } .dby.lg-elite2 { --lgc: var(--wipe-elite2); } .dby.lg-nm1 { --lgc: var(--wipe-nm1); } .dby.lg-wonderligue { --lgc: var(--wipe-wonderligue); }

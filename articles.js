@@ -49,8 +49,9 @@
     const d = up.map(m => [m, REGION(m[2], m[3]), REGION(m[2], m[6])]).filter(([, x, y]) => x && x === y); if (!d.length) return { jour: null, liste: [] };
     return { jour: d[0][0][0], liste: d.filter(([m]) => m[0] === d[0][0][0]).map(([m, r]) => ({ m, r })) }; };
   // image créée : bandeau bleu et rouge, les deux logos face à face
-  const derbyImg = (m, r) => `<svg class="dby" viewBox="0 0 640 320" role="img" aria-label="Derby ${e(m[3])} contre ${e(m[6])}"><rect width="640" height="320" style="fill:var(--color-accent-deep)"/><polygon points="0,0 400,0 240,320 0,320" style="fill:var(--color-blue)"/>
-    <text x="320" y="66" text-anchor="middle" style="fill:var(--color-accent-ink);font:700 64px var(--font-display);text-transform:uppercase">Derby</text>
+  const LK = n => ({ "Betclic Élite": "elite", "Élite 2": "elite2", "NM1": "nm1", "Wonderligue": "wonderligue" })[n] || "elite", LGN = (n, y = 28) => `<text x="320" y="${y}" text-anchor="middle" style="fill:var(--color-accent-ink);font:500 22px var(--font-body, sans-serif)">${e(n)}</text>`;
+  const derbyImg = (m, r) => `<svg class="dby lg-${LK(m[2])}" viewBox="0 0 640 320" role="img" aria-label="Derby ${e(m[3])} contre ${e(m[6])}"><rect width="640" height="320" style="fill:var(--lgd)"/><polygon points="0,0 400,0 240,320 0,320" style="fill:var(--lgc)"/>${LGN(m[2])}
+    <text x="320" y="82" text-anchor="middle" style="fill:var(--color-accent-ink);font:700 54px var(--font-display);text-transform:uppercase">Derby</text>
     <rect x="50" y="100" width="170" height="150" rx="12" style="fill:var(--color-tile)"/><rect x="420" y="100" width="170" height="150" rx="12" style="fill:var(--color-tile)"/>
     ${m[8] ? `<image href="${e(m[8])}" x="62" y="108" width="146" height="134" preserveAspectRatio="xMidYMid meet"/>` : ""}${m[9] ? `<image href="${e(m[9])}" x="432" y="108" width="146" height="134" preserveAspectRatio="xMidYMid meet"/>` : ""}
     <text x="320" y="196" text-anchor="middle" style="fill:var(--color-accent-ink);font:700 44px var(--font-display)">VS</text>
@@ -59,11 +60,11 @@
 
 
   // images créées : le score en grand pour un écart, le chiffre de la série pour une série
-  const svg = (titre, corps) => `<svg class="dby" viewBox="0 0 640 320" role="img" aria-label="${e(titre)}"><rect width="640" height="320" style="fill:var(--color-blue)"/><polygon points="640,0 640,320 300,320 440,0" style="fill:var(--color-accent-deep)"/>${corps}</svg>`;
-  const tile = (u, x) => `<rect x="${x}" y="30" width="110" height="100" rx="10" style="fill:var(--color-tile)"/>` + (u ? `<image href="${e(u)}" x="${x + 8}" y="36" width="94" height="88" preserveAspectRatio="xMidYMid meet"/>` : "");
+  const svg = (titre, lg, corps) => `<svg class="dby lg-${LK(lg)}" viewBox="0 0 640 320" role="img" aria-label="${e(titre)}"><rect width="640" height="320" style="fill:var(--lgc)"/><polygon points="640,0 640,320 300,320 440,0" style="fill:var(--lgd)"/>${LGN(lg)}${corps}</svg>`;
+  const tile = (u, x) => `<rect x="${x}" y="44" width="110" height="100" rx="10" style="fill:var(--color-tile)"/>` + (u ? `<image href="${e(u)}" x="${x + 8}" y="50" width="94" height="88" preserveAspectRatio="xMidYMid meet"/>` : "");
   const txt = (x, y, s, t, w = 700) => `<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--color-accent-ink);font:${w} ${s}px var(--font-display)">${t}</text>`;
-  const scoreImg = (m, w, l, lw, ll) => svg(`${w} bat ${l}`, tile(lw, 40) + tile(ll, 490) + txt(320, 120, 50, "ÉCART") + txt(320, 250, 110, `${Math.max(m[4], m[5])}-${Math.min(m[4], m[5])}`) + txt(320, 300, 30, `+${ecart(m)}`, 500));
-  const serieImg = (u, n, v) => svg("Série", tile(u, 265) + txt(320, 260, 120, n) + txt(320, 305, 30, `${v ? "victoires" : "défaites"} de suite`, 500));
+  const scoreImg = (m, w, l, lw, ll) => svg(`${w} bat ${l}`, m[2], tile(lw, 40) + tile(ll, 490) + txt(320, 120, 50, "ÉCART") + txt(320, 250, 110, `${Math.max(m[4], m[5])}-${Math.min(m[4], m[5])}`) + txt(320, 300, 30, `+${ecart(m)}`, 500));
+  const serieImg = (u, n, v, lg) => svg("Série", lg, tile(u, 265) + txt(320, 260, 120, n) + txt(320, 305, 30, `${v ? "victoires" : "défaites"} de suite`, 500));
 
   window.ARTICLES = () => {
     const out = [], A = (id, lg, titre, texte, url, img, corps) => out.push({ id, lg, titre, texte, url, img, corps: corps || "" });
@@ -108,11 +109,11 @@
         `<p>${j[2] ? "Taille : " + e(j[2]) + ". " : ""}${j[4] ? "Poste ou nationalité : " + e(j[4]) + "." : ""}</p><h3>Les meilleurs marqueurs de la ligue</h3><ol>${js.slice(0, 5).map(x => `<li>${e(x[0])} (${e(x[3])}), ${vir(x[5])} points</li>`).join("")}</ol>` + club(l.nom, j[3]));
       // plus longue série en cours
       const eq = Object.values(l.classement).flat().map(x => x[1]).map(c => [c, ...serie(l.nom, c)]).sort((x, y) => y[1] - x[1])[0];
-      if (eq && eq[1] >= 4) A("serie-" + k, l.nom, `${eq[0]} sur une série`, `${eq[0]} reste sur ${eq[1]} ${eq[2] ? "victoires" : "défaites"} de suite en ${l.nom}.`, "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(eq[0]), serieImg(l.logos[eq[0]], eq[1], eq[2]), club(l.nom, eq[0]));
+      if (eq && eq[1] >= 4) A("serie-" + k, l.nom, `${eq[0]} sur une série`, `${eq[0]} reste sur ${eq[1]} ${eq[2] ? "victoires" : "défaites"} de suite en ${l.nom}.`, "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(eq[0]), serieImg(l.logos[eq[0]], eq[1], eq[2], l.nom), club(l.nom, eq[0]));
     });
     // série en cours en Betclic Élite
     const eb = Object.keys(CLUBS).map(c => [c, ...serie("Betclic Élite", c)]).sort((x, y) => y[1] - x[1])[0];
-    if (eb && eb[1] >= 3) A("serie-elite", "Betclic Élite", `${eb[0]} sur une série`, `${eb[0]} reste sur ${eb[1]} ${eb[2] ? "victoires" : "défaites"} de suite en Betclic Élite.`, "equipe.html?team=" + encodeURIComponent(eb[0]), serieImg(logoB(eb[0]), eb[1], eb[2]), club("Betclic Élite", eb[0]));
+    if (eb && eb[1] >= 3) A("serie-elite", "Betclic Élite", `${eb[0]} sur une série`, `${eb[0]} reste sur ${eb[1]} ${eb[2] ? "victoires" : "défaites"} de suite en Betclic Élite.`, "equipe.html?team=" + encodeURIComponent(eb[0]), serieImg(logoB(eb[0]), eb[1], eb[2], "Betclic Élite"), club("Betclic Élite", eb[0]));
     return out;
   };
   window.CARTE = a => `<article class="art"><a href="article.html?id=${encodeURIComponent(a.id)}"><div class="im">${a.img}</div><small><b>${e(a.lg)}</b></small><h4>${e(a.titre)}</h4><p>${e(a.texte)}</p></a></article>`;

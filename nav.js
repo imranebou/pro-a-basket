@@ -21,11 +21,11 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   h.insertAdjacentHTML("beforeend", '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1020">');
   const saved = localStorage.getItem("theme");
   root.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
-  let P = [["elite.html", "Accueil"], ["live.html", "Direct"], ["diffusion.html", "Diffusion"], ["resultats.html", "Résultats"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"], ["recherche.html", "Recherche"]];
-  let M = [["calendrier.html", "Calendrier"], ["stats.html", "Statistiques"], ["comparer.html", "Comparer"], ["favoris.html", "Favoris"]];
+  let P = [["elite.html", "Accueil"], ["calendrier.html", "Calendrier"], ["live.html", "Direct"], ["diffusion.html", "Diffusion"], ["resultats.html", "Résultats"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"], ["recherche.html", "Recherche"]];
+  let M = [["stats.html", "Statistiques"], ["comparer.html", "Comparer"], ["favoris.html", "Favoris"]];
   const L = P.concat(M, [["archives.html", "Archives"], ["statut.html", "État des données"]]);
   let here = location.pathname.split("/").pop() || "index.html";
-  if (here === "index.html") { here = ""; P = []; M = []; } // accueil du site : pas d'onglets de section
+  if (here === "index.html") { here = ""; P = [["calendrier.html", "Calendrier"]]; M = []; } // accueil du site : pas d'onglets de section
   if (here === "ligue.html") { // page d'une autre ligue : ses propres onglets
     const k = new URLSearchParams(location.search).get("l") || "nm1", p = new URLSearchParams(location.search).get("p") || "accueil";
     P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"]].concat(/^eur/.test(k) ? [] : [["joueurs", "Joueurs"]], [["equipes", "Clubs"]]).map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]).concat([["recherche.html", "Recherche"]]);
