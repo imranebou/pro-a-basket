@@ -427,3 +427,7 @@ a:hover { text-decoration-color: var(--color-ink); }
 .jr .star:hover { color: var(--color-accent-ink); }
 @media (max-width: 640px) { .jr .une { padding: var(--space-lg) var(--space-md); } }
 .jr .star div { max-width: 62%; } .jr .star strong { font-size: var(--text-2xl); }
+.jr .une { padding: var(--space-md) var(--space-lg); gap: var(--space-sm); margin-bottom: var(--space-lg); }
+.jr .une .u-m img { height: clamp(56px, 9vw, 96px); }
+.jr .une .u-m b { font-size: var(--text-lg); }
+.jr .une .u-t strong { font-size: var(--text-xl); }
