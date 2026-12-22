@@ -446,3 +446,7 @@ a:hover { text-decoration-color: var(--color-ink); }
 .jr .lgd span::before { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 45%, transparent); }
 /* scores : gagnant en blanc, perdant en blanc atténué */
 .sb .t i { color: color-mix(in oklab, var(--color-ink) 55%, transparent); } .sb .t.win i { color: var(--color-ink); }
+
+/* logo LNB en haut à droite */
+#nav .comps > a.lnb { margin-left: auto; padding: 0; border: 0; flex: none; }
+#nav .comps > a.lnb img { height: 44px; width: 44px; max-width: none; padding: 0; background: var(--wipe-home); border-radius: 50%; }
