@@ -283,3 +283,4 @@ td img.pj { height: 36px; width: 36px; object-fit: cover; object-position: cente
 img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middle; margin-right: var(--space-2xs); }
 .bc a { border: 0; display: inline-block; }
 .sb a.t { text-decoration: none; }
+#nav .comps > a.home { font: 500 var(--text-sm)/1 var(--font-body); text-transform: none; letter-spacing: 0; background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
