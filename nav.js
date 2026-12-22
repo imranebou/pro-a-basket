@@ -10,6 +10,21 @@ window.MAPLINK = (h) => `<a href="${MAPURL(CLUBS[h].salle, h)}" target="_blank" 
 window.YT = '<img class="yt" src="logos/diffuseurs/youtube.svg" alt="YouTube">';
 // liens « où regarder » d'un match de ligue : m[7] = un ou plusieurs liens (séparés par un espace), m[8] = statistiques en direct
 window.SOC = { yt: YT, fb: '<img class="yt" src="logos/reseaux/facebook.svg" alt="Facebook">', ig: '<img class="yt" src="logos/reseaux/instagram.svg" alt="Instagram">' };
+window.SOC.x = '<img class="yt" src="logos/reseaux/x.svg" alt="X">'; window.SOC.tt = '<img class="yt" src="logos/reseaux/tiktok.svg" alt="TikTok">';
+// bloc « coordonnées et réseaux » d'un club : f = {adresse, tel, mail, url (site du club), fiche (page de la ligue), billetterie, staff, yt, fb, ig, x, tt} ; seul ce qui existe est affiché
+window.FICHE = f => {
+  const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), lk = (u, t) => `<a href="${e(u)}" target="_blank" rel="noopener">${t}</a>`;
+  const net = [["yt", "YouTube"], ["fb", "Facebook"], ["ig", "Instagram"], ["x", "X"], ["tt", "TikTok"]].filter(([c]) => f[c]).map(([c, t]) => lk(f[c], SOC[c] + t)).join(" ");
+  const rows = [f.adresse ? ["Adresse", `${e(f.adresse)} <small>${lk("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(f.adresse), "voir sur Google Maps")}</small>`] : null,
+    f.tel ? ["Téléphone", `<a href="tel:${e(f.tel.replace(/\s/g, ""))}">${e(f.tel)}</a>`] : null,
+    f.mail ? ["Courriel", `<a href="mailto:${e(f.mail)}">${e(f.mail)}</a>`] : null,
+    f.url ? ["Site du club", lk(f.url, e(f.url.replace(/^https?:\/\/(www\.)?|\/$/g, "")))] : null,
+    f.fiche ? ["Fiche officielle", lk(f.fiche, "Page du club sur le site de la ligue")] : null,
+    f.billetterie ? ["Billetterie", lk(f.billetterie, "Acheter une place")] : null,
+    net ? ["Réseaux", net] : null,
+    f.staff && f.staff.length ? ["Staff et dirigeants", f.staff.map(s => e(s[0]) + " <small>" + e(s[1]) + "</small>").join("<br>")] : null].filter(Boolean);
+  return rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("") || "<dt>Informations</dt><dd>Coordonnées non publiées par le club.</dd>";
+};
 window.DIF = (m, ok, club) => {
   const nom = u => /lnb\.tv/.test(u) ? "LNB TV" : /dazn/.test(u) ? "DAZN" : /bfmtv\.com\/([^/]+)/.test(u) ? "BFM " + ({ "cote-d-azur": "Côte d’Azur", "grand-lille": "Grand Lille", "grand-littoral": "Grand Littoral", alsace: "Alsace", marseille: "Marseille", normandie: "Normandie", var: "Var" })[u.match(/bfmtv\.com\/([^/]+)/)[1]] || "régionale" : /youtube/.test(u) ? "YouTube" : "le site de diffusion";
   const l = (m[7] || "").split(" ").filter(Boolean).map(u => `<a href="${u}" target="_blank" rel="noopener">${/youtube/.test(u) ? YT + " " : ""}${ok ? "Revoir" : "Regarder"} sur ${nom(u)}</a>`).join("");

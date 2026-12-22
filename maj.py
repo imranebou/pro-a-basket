@@ -269,7 +269,7 @@ if __name__ == "__main__":
     main()
     # autres ligues, puis mise en ligne : une erreur ici ne bloque pas la mise à jour principale
     import subprocess
-    for cmd in ([sys.executable, os.path.join(HERE, "maj_ligues.py")], [os.path.join(HERE, "publier.sh")]):
+    for cmd in ([sys.executable, os.path.join(HERE, "maj_ligues.py")], [sys.executable, os.path.join(HERE, "maj_coord.py")], [os.path.join(HERE, "publier.sh")]):
         try:
             r = subprocess.run(cmd, cwd=HERE, timeout=1800)
             if r.returncode: raise RuntimeError("code %d" % r.returncode)

@@ -453,3 +453,6 @@ a:hover { text-decoration-color: var(--color-ink); }
 
 .btn.p:hover { background: var(--color-ink); color: var(--color-paper); }
 img.yt { height: 16px; width: 16px; object-fit: contain; } img.yt[alt="YouTube"] { width: auto; }
+
+.sw { color: var(--color-ink); } .sl { color: color-mix(in oklab, var(--color-ink) 55%, transparent); }
+.jr .jour .sb .t img { border-radius: 50%; object-fit: cover; object-position: top; }

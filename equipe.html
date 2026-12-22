@@ -12,6 +12,7 @@
 <main>
   <h2>Fiche du club</h2>
   <dl id="info"></dl>
+  <h2>Coordonnées et réseaux</h2><dl id="fiche"></dl>
   <h2>Statistiques de l'équipe</h2>
   <div class="grid" id="ts"></div>
   <p id="fm"></p>
@@ -30,6 +31,7 @@
 </main>
 <script src="data.js"></script>
 <script src="stats.js"></script>
+<script src="coord.js"></script>
 <script src="nav.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -46,6 +48,7 @@ if (c) {
   $("lg").src = "logos/" + LOGOS[team]; $("lg").style.display = "inline-block";
   $("info").innerHTML = [["Classement officiel", c.rank + "e sur 16"], ["Propriétaire", c.owner], ["Entraîneur", COACHS.filter(k => k[1] === team && c.coach.includes(k[0])).map(k => `<a href="coach.html?c=${encodeURIComponent(k[0])}">${k[0]}</a>`).join(" ou ") || c.coach],
     ["Capitaine", c.cap], ["Salle", MAPS(c.salle, team)], ["Fondation", c.fond], ["Site officiel", `<a href="${SITES[team]}" target="_blank" rel="noopener">${SITES[team].replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a>`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("fiche").innerHTML = FICHE({ ...(typeof COORD !== "undefined" && COORD["elite|" + team] || {}), url: SITES[team], billetterie: BILLETTERIE[team], adresse: (typeof COORD !== "undefined" && (COORD["elite|" + team] || {}).adresse) || "" });
   const norm = s => s.normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
   const ALIAS = { "Patrick Mills": "Patty Mills", "Both Gach": "Both Tut Gach", "Mãozinha Pereira": "Joao Maozinha", "Yanis Mbuy": "Yanis Mbuy Kabuaya-Diondo", "Karl Zamatta": "Karl Chris Zamatta", "Michael Weathers": "Micheal Weathers", "Brice Eyaga Bidias": "Brice Eyaga", "Josh Mballa": "Joshua Mballa" };
   const SL = {}; for (const [k, x] of Object.entries(STATS)) SL[norm(x.n)] = k;

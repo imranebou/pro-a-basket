@@ -4,6 +4,7 @@ Site personnel, indépendant, non affilié à la LNB. Les logos, photos et marqu
 
 - Betclic Élite : données et photos de joueurs issues des pages publiques de la LNB ; logos des clubs dans `logos/`.
 - Élite 2 : pages publiques de la LNB (classement, calendrier, effectifs, photos de joueurs).
+- Coordonnées et réseaux des clubs (`coord.js`) : page d'accueil du site officiel de chaque club, via `maj_coord.py`. Un champ non publié reste absent.
 - NM1 : pages publiques de la FFBB dédiées à la compétition (classement, calendrier, joueurs, fiches de clubs).
 - Wonderligue : pages publiques de la ligue féminine (même organisation que NM1).
 - Logo Inetum : site de l'entreprise. Logo Betclic : visuel partenaire de la LNB.

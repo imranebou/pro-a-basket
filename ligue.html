@@ -38,6 +38,7 @@
 <section class="sheet"><p><small id="src"></small></p><p><a class="btn p" href="index.html">Toutes les compétitions</a></p></section>
 
 <script src="ligues.js"></script>
+<script src="coord.js"></script>
 <script src="nav.js"></script>
 <script>
   const INFO = { nm1: "Nationale masculine 1, troisième division du basket français.", elite2: "Deuxième division du basket français.", wonderligue: "Le championnat de France féminin de basket." };
@@ -119,14 +120,8 @@
     $("fv").onclick = () => { const x = FC(), i = x.indexOf(FK); i < 0 ? x.push(FK) : x.splice(i, 1); localStorage.setItem("favClubs", JSON.stringify(x)); fv(); }; fv();
     $("cf").innerHTML = [[b[0] || "-", "au classement"], [b[4] + "-" + b[5], "victoires-défaites"], [b[6] > 0 ? "+" + b[6] : b[6], "différence de points"], [l.joueurs.filter(j => j[3] === c).length, "joueurs"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
     const f = (l.clubs || {})[c] || (l.clubs && Object.entries(l.clubs).find(([n]) => n.toLowerCase() === c.toLowerCase()) || [])[1] || {};
-    $("ci").innerHTML = [f.adresse ? ["Salle et adresse", `${esc(f.adresse)} <small><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.adresse)}" target="_blank" rel="noopener">voir sur Google Maps</a></small>`] : null,
-      f.tel ? ["Téléphone", `<a href="tel:${esc(f.tel.replace(/\s/g, ""))}">${esc(f.tel)}</a>`] : null,
-      f.staff && f.staff.length ? ["Staff et dirigeants", f.staff.map(s => esc(s[0]) + " <small>" + esc(s[1]) + "</small>").join("<br>")] : null,
-      f.url && !f.url.includes("ffbb.com") && !f.url.includes("basketlfb") ? ["Site du club", `<a href="${esc(f.url)}" target="_blank" rel="noopener">Site officiel du club</a>`] : null,
-      f.url && (f.url.includes("ffbb.com") || f.url.includes("basketlfb")) ? ["Fiche officielle", `<a href="${esc(f.url)}" target="_blank" rel="noopener">Page du club sur le site de la ligue</a>`] : null,
-      f.yt || f.fb || f.ig ? ["Réseaux du club", [["yt", SOC.yt + "Chaîne YouTube"], ["fb", SOC.fb + "Facebook"], ["ig", SOC.ig + "Instagram"]].filter(([c]) => f[c]).map(([c, t]) => `<a href="${esc(f[c])}" target="_blank" rel="noopener">${t}</a>`).join(" ")] : null,
-      f.billetterie ? ["Billetterie", `<a href="${esc(f.billetterie)}" target="_blank" rel="noopener">Acheter une place</a>`] : null]
-      .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("") || "<dt>Informations</dt><dd>Adresse et dirigeants non trouvés pour ce club.</dd>";
+    const web = f.url && !f.url.includes("ffbb.com") && !f.url.includes("basketlfb");
+    $("ci").innerHTML = FICHE({ ...f, ...(typeof COORD !== "undefined" && COORD[cle + "|" + c] || {}), url: web ? f.url : (typeof COORD !== "undefined" && COORD[cle + "|" + c] ? f.url : ""), fiche: web ? "" : f.url });
     const eff = l.joueurs.filter(j => j[3] === c);
     $("cj").innerHTML = th(0) + eff.map(j => tr(j, 0)).join("");
     $("cm").innerHTML = l.matchs.filter(m => m[3] === c || m[6] === c).map(sb).join("") || "<p>Aucun match</p>";

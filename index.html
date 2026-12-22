@@ -28,7 +28,7 @@
   <section class="arts-s"><h3>Meilleurs rebondeurs</h3><div class="sbs jour" id="reb"></div></section>
   <div class="cols">
     <div class="col">
-      <section id="inf" hidden><h3>Infos du jour</h3><ul id="inf-l"></ul></section>
+      <section id="inf" hidden><h3>Infos du jour</h3><div class="sbs jour" id="inf-l"></div></section>
     </div>
     <div class="col">
     </div>
@@ -89,7 +89,7 @@
     F.filter(m => m[0] === jour).forEach(m => { const [, , lg, a, , , b, u] = m, pa = rang[lg + "|" + a], pb = rang[lg + "|" + b];
       if (pa && pb && pa <= 4 && pb <= 4) inf.push([1, u, "Choc au sommet", `${a} (${pa}e) contre ${b} (${pb}e)`, lg]);
       else if (pa === 1 || pb === 1) inf.push([2, u, "Le leader en jeu", `${pa === 1 ? a : b} contre ${pa === 1 ? b : a}`, lg]); });
-    $("inf-l").innerHTML = inf.sort((x, y) => x[0] - y[0]).slice(0, 10).map(([, u, t, x, lg]) => `<li><a href="${u}"><b>${t}</b> ${e(x)} <small>${e(lg)}</small></a></li>`).join(""); $("inf").hidden = !inf.length;
+    $("inf-l").innerHTML = inf.sort((x, y) => x[0] - y[0]).slice(0, 10).map(([, u, t, x, lg]) => `<a class="sb" data-k="${CK(lg)}" href="${u}"><small><strong>${t}</strong>, ${e(lg)}</small><span class="t win">${im("")}<b>${e(x)}</b></span></a>`).join(""); $("inf").hidden = !inf.length;
     // derniers résultats
     $("res").innerHTML = faits.slice(0, 12).map(carte).join("");
     // en tête des classements
@@ -100,10 +100,10 @@
     $("tete").innerHTML = tete.filter(t => !filtre || t[0].startsWith(filtre)).map(([lg, c, b, u, lo]) => `<a class="sb" data-k="${CK(lg.split(",")[0])}" href="${u}"><small><strong>${e(lg)}</strong>, 1er</small><span class="t win">${im(lo)}<b>${e(c)}</b><i>${b}</i></span></a>`).join("");
     // meilleurs marqueurs, passeurs, rebondeurs
     const top = (id, bi, lj, unite) => { const out = [], bp = Object.entries(STATS).sort((x, y) => num(y[1].v[bi]) - num(x[1].v[bi]))[0];
-      if (bp && (!filtre || filtre === "Betclic Élite")) out.push(["Betclic Élite", bp[1].n, bp[1].t, bp[1].v[bi], "joueur.html?p=" + bp[0]]);
+      if (bp && (!filtre || filtre === "Betclic Élite")) out.push(["Betclic Élite", bp[1].n, bp[1].t, bp[1].v[bi], "joueur.html?p=" + bp[0], PHOTOS[bp[0]]]);
       Object.entries(LIGUES).forEach(([k, l]) => { if (k[0] === "_" || (filtre && l.nom !== filtre)) return; const j = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[lj] - x[lj])[0];
-        if (j) out.push([l.nom, j[0], j[3], vir(j[lj]), "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0])]); });
-      $(id).innerHTML = out.map(([lg, nom, c, p, u]) => `<a class="sb" data-k="${CK(lg)}" href="${u}"><small><strong>${e(lg)}</strong></small><span class="t win">${im("")}<b>${e(nom)}</b><i>${p}</i></span><span class="t">${im("")}<b>${e(c)}</b><i>${unite}</i></span></a>`).join(""); };
+        if (j) out.push([l.nom, j[0], j[3], vir(j[lj]), "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0]), j[8]]); });
+      $(id).innerHTML = out.map(([lg, nom, c, p, u, ph]) => `<a class="sb" data-k="${CK(lg)}" href="${u}"><small><strong>${e(lg)}</strong></small><span class="t win">${im(ph)}<b>${e(nom)}</b><i>${p}</i></span><span class="t">${im("")}<b>${e(c)}</b><i>${unite}</i></span></a>`).join(""); };
     top("pass", 3, 7, "passes"); top("reb", 2, 6, "rebonds");
   }
 
