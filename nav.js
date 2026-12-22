@@ -36,7 +36,7 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   lab();
   d.getElementById("tg").onclick = () => { localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light"); lab(); };
   const f = d.createElement("footer"); f.className = "site";
-  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/betclic.png" alt="Betclic"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</nav><small>Site indépendant, non affilié à la LNB. Données mises à jour le <span id="ft-mj"></span>. Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
+  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/betclic.png" alt="Betclic"><img class="inetum" src="logos/inetum.svg" alt="Inetum"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</nav><small>Site indépendant, non affilié à la LNB. Données mises à jour le <span id="ft-mj"></span>. Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
   d.body.append(f);
   d.getElementById("ft-mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
   // transition de page : un rideau rouge (liseré bleu) balaie l'écran quand on change d'onglet

@@ -324,3 +324,5 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
   #nav .tabs { display: flex; gap: var(--space-md); flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; align-items: center; }
   #nav .tabs > a, #nav .tabs > details { flex: none; }
 }
+footer.site .mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+footer.site .mark img.inetum { background: var(--color-band); height: 56px; padding: var(--space-sm) var(--space-md); }
