@@ -15,7 +15,7 @@
 
 <script src="nav.js"></script>
 <script>
-  const C = [["elite.html", "Betclic Élite", LOGO_LIGUE.elite], ["ligue.html?l=elite2", "Élite 2", LOGO_LIGUE.elite2], ["ligue.html?l=nm1", "NM1", LOGO_LIGUE.nm1], ["ligue.html?l=wonderligue", "Wonderligue", LOGO_LIGUE.wonderligue], ["ligue.html?l=euroleague", "Euroleague", LOGO_LIGUE.euroleague], ["ligue.html?l=eurocup", "EuroCup", LOGO_LIGUE.eurocup]];
+  const C = [["elite.html", "Betclic Élite", LOGO_LIGUE.elite], ["ligue.html?l=elite2", "Élite 2", LOGO_LIGUE.elite2], ["ligue.html?l=nm1", "NM1", LOGO_LIGUE.nm1], ["ligue.html?l=wonderligue", "Wonderligue", LOGO_LIGUE.wonderligue]];
   comp.innerHTML = C.map(([u, n, g]) => `<li><a href="${u}">${g ? `<img src="${g}" alt="">` : ""}<b>${n}</b></a></li>`).join("");
 </script>
 </body>

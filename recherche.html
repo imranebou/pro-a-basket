@@ -23,7 +23,7 @@ const $ = id => document.getElementById(id);
 const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
-const NOM = { nm1: "NM1", elite2: "Élite 2", wonderligue: "Wonderligue", euroleague: "Euroleague", eurocup: "EuroCup" };
+const NOM = { nm1: "NM1", elite2: "Élite 2", wonderligue: "Wonderligue" };
 const E = [], J = [], C = [];
 Object.keys(CLUBS).forEach(t => E.push([t, "Betclic Élite", "equipe.html?team=" + encodeURIComponent(t)]));
 Object.entries(STATS).forEach(([k, x]) => J.push([x.n, x.p + ", " + (TEAMS[x.t] || x.t) + ", Betclic Élite", "joueur.html?p=" + k]));

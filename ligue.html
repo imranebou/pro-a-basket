@@ -40,7 +40,7 @@
 <script src="ligues.js"></script>
 <script src="nav.js"></script>
 <script>
-  const INFO = { nm1: "Nationale masculine 1, troisième division du basket français.", elite2: "Deuxième division du basket français.", euroleague: "La plus haute compétition européenne de clubs.", eurocup: "La deuxième compétition européenne de clubs.", wonderligue: "Le championnat de France féminin de basket." };
+  const INFO = { nm1: "Nationale masculine 1, troisième division du basket français.", elite2: "Deuxième division du basket français.", wonderligue: "Le championnat de France féminin de basket." };
   const qs = new URLSearchParams(location.search), cle = qs.get("l");
   const l = LIGUES[cle] || LIGUES.nm1, k = LIGUES[cle] ? cle : "nm1", pg = qs.get("p") || "accueil";
   const e2 = k === "elite2", $ = id => document.getElementById(id);
