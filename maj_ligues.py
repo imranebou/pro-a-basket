@@ -196,12 +196,14 @@ if __name__ == "__main__":
     os.makedirs("photos_hd", exist_ok=True)
     for k, r in res.items():
         js = sorted([j for j in r["joueurs"] if (j[9] if len(j) > 9 and j[9] else 99) >= 5 and j[8]], key=lambda j: -(j[5] or 0))
-        if js and ORIG.get(js[0][8], "").startswith("http"):
-            f = "photos_hd/%s.png" % k
+        r["hd"] = {}
+        for i, j in enumerate(js[:3]):  # les trois meilleurs marqueurs : portrait grand format pour l'accueil de la ligue
+            if not ORIG.get(j[8], "").startswith("http"): continue
+            f = "photos_hd/%s%s.png" % (k, "" if i == 0 else "-%d" % i)
             try:
-                open(f, "wb").write(urllib.request.urlopen(urllib.request.Request(ORIG[js[0][8]], headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
+                open(f, "wb").write(urllib.request.urlopen(urllib.request.Request(ORIG[j[8]], headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
                 subprocess.run(["sips", "-Z", "480", f], capture_output=True)
-                r["hd"] = {js[0][0]: f}
+                r["hd"][j[0]] = f
             except Exception:
                 pass
     for r in res.values():  # logos : mêmes noms à la casse et à l'apostrophe près

@@ -466,3 +466,5 @@ img.yt { height: 16px; width: 16px; object-fit: contain; } img.yt[alt="YouTube"]
 .hero.lghero .btn, .hero.lghero .lead { color: var(--color-accent-ink); border-color: var(--color-accent-ink); }
 .hero.lghero .btn.p { background: var(--wipe-home); color: var(--lc, var(--color-band)); border-color: var(--wipe-home); }
 .hero.lghero .stage .pl { filter: none; }
+
+#el-s { align-self: end; }
