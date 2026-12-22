@@ -9,6 +9,7 @@
 <body>
 <header class="e2" id="hd"><img id="lg" alt="" hidden><h1 id="t">Ligue</h1><p id="d"></p></header>
 
+<section class="hero lghero" data-p="accueil" id="lh"><div class="in"><div><h1 id="lh-t"></h1><p class="lead" id="lh-d"></p><div class="acts"><a class="btn p" id="lh-c" href="#">Voir le classement</a><a class="btn" id="lh-m" href="#">Calendrier</a></div></div><div id="lh-s"></div></div></section>
 <section class="sheet" data-p="accueil"><div class="figs" id="figs"></div></section>
 
 <section class="sheet" data-p="accueil equipes">
@@ -39,6 +40,7 @@
 
 <script src="ligues.js"></script>
 <script src="coord.js"></script>
+<script src="stage.js"></script>
 <script src="nav.js"></script>
 <script>
   const INFO = { nm1: "Nationale masculine 1, troisième division du basket français.", elite2: "Deuxième division du basket français.", wonderligue: "Le championnat de France féminin de basket." };
@@ -50,6 +52,12 @@
   const jl = j => url("joueur", "&n=" + encodeURIComponent(j[0]) + "&c=" + encodeURIComponent(j[3]));
   const dt = s => s.split("-").reverse().join("/");
   document.title = l.nom + ", Pro A"; $("t").textContent = l.nom; $("d").textContent = INFO[k];
+  // petite page d'accueil de la ligue : titre, accès rapides et les meilleurs marqueurs qui tirent au panier
+  if (pg === "accueil") {
+    $("hd").hidden = true; $("lh").dataset.k = k; $("lh-t").textContent = l.nom; $("lh-d").textContent = INFO[k];
+    $("lh-c").href = `ligue.html?l=${k}&p=classement`; $("lh-m").href = `ligue.html?l=${k}&p=calendrier`;
+    STAGE($("lh-s"), l.joueurs.filter(j => j[8] && ((j[9] || 0) >= 5 || j[9] === undefined)).sort((x, y) => y[5] - x[5]).slice(0, 3).map(j => ({ n: j[0], txt: String(j[5]).replace(".", ",") + " pts par match, " + j[3], img: (l.hd && l.hd[j[0]]) || j[8] })));
+  }
   if (LOGO_LIGUE[k]) { $("lg").src = LOGO_LIGUE[k]; $("lg").alt = l.nom; $("lg").hidden = false; }
   $("lcl").href = url("classement"); $("ljo").href = url("joueurs"); $("lca").href = url("calendrier");
 

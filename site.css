@@ -459,3 +459,10 @@ img.yt { height: 16px; width: 16px; object-fit: contain; } img.yt[alt="YouTube"]
 
 /* logo du club en fond d'écran */
 #bgl { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .12; background-repeat: no-repeat; background-position: center; background-size: min(70vw, 560px); }
+
+/* accueil d'une ligue : bandeau à la couleur de la ligue, même animation que la Betclic Élite */
+.hero.lghero { background: linear-gradient(115deg, var(--lc, var(--color-band)) 60%, color-mix(in oklab, var(--lc, var(--color-band)) 55%, var(--color-band)) 60%); color: var(--color-accent-ink); }
+.hero.lghero h1 { max-width: none; font-size: var(--text-4xl, var(--text-display)); }
+.hero.lghero .btn, .hero.lghero .lead { color: var(--color-accent-ink); border-color: var(--color-accent-ink); }
+.hero.lghero .btn.p { background: var(--wipe-home); color: var(--lc, var(--color-band)); border-color: var(--wipe-home); }
+.hero.lghero .stage .pl { filter: none; }
