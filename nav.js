@@ -6,19 +6,20 @@ window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZ
   h.insertAdjacentHTML("beforeend", '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1020">');
   const saved = localStorage.getItem("theme");
   root.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
-  let P = [["index.html", "Accueil"], ["live.html", "Direct"], ["calendrier.html", "Calendrier"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"]];
+  let P = [["elite.html", "Accueil"], ["live.html", "Direct"], ["calendrier.html", "Calendrier"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"]];
   let M = [["resultats.html", "Résultats"], ["stats.html", "Statistiques"], ["diffusion.html", "Diffusion"], ["comparer.html", "Comparer"], ["favoris.html", "Favoris"]];
   const L = P.concat(M);
   let here = location.pathname.split("/").pop() || "index.html";
+  if (here === "index.html") { here = ""; P = []; M = []; } // accueil du site : pas d'onglets de section
   if (here === "ligue.html") { // page d'une autre ligue : ses propres onglets
     const k = new URLSearchParams(location.search).get("l") || "nm1", p = new URLSearchParams(location.search).get("p") || "accueil";
     P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"], ["joueurs", "Joueurs"], ["equipes", "Équipes"]].map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]);
     M = []; here = `ligue.html?l=${k}&p=${p}`;
   }
-  const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : "elite";
+  const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : here === "" ? "" : "elite";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<div class="comps">${[["elite", "index.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${t}</a>`).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
+  nav.innerHTML = `<div class="comps">${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${t}</a>`).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { nav.querySelectorAll("details").forEach(x => { if (!x.contains(e.target)) x.open = false; }); });
   d.body.prepend(nav);
   const lab = () => d.getElementById("tg").textContent = root.classList.contains("dark") ? "Mode clair" : "Mode sombre";

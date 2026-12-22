@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pro A, Betclic Élite 2026-2027</title>
+<meta name="description" content="Classement, calendrier, joueurs et direct de la Betclic Élite 2026-2027.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<section class="hero">
+  <div class="in">
+    <div>
+      <h1>Tout le basket français</h1>
+      <p class="lead">Classement, matchs, joueurs et direct des 16 clubs de la Betclic Élite.</p>
+      <div class="acts"><a class="btn p" href="classement.html">Voir le classement</a><a class="btn" href="live.html">Matchs en direct</a></div>
+    </div>
+    <div class="stage" id="stage" aria-label="Les meilleurs marqueurs de la saison à l'entraînement au tir">
+      <div class="tag" id="tag"><b></b><span></span></div>
+      <svg class="court" id="hoop" viewBox="0 0 600 520" preserveAspectRatio="xMaxYMin meet" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+        <rect x="470" y="70" width="96" height="70" rx="2"/><rect x="498" y="104" width="40" height="30" rx="1" stroke-width="2"/><line x1="518" y1="140" x2="518" y2="150"/>
+        <g class="ring" id="ring"><ellipse cx="518" cy="156" rx="30" ry="7" stroke="var(--color-accent)" stroke-width="5"/><path d="M488 158l10 46M504 160l5 48M518 163v50M532 160l-5 48M548 158l-10 46M494 182h48M500 202h36" stroke-width="2"/></g>
+        <line x1="518" y1="150" x2="518" y2="156" stroke-width="0"/>
+      </svg>
+      <svg class="ball" id="ball" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--color-ball)"/><path d="M14 1v26M1 14h26M4 5c6 5 6 13 0 18M24 5c-6 5-6 13 0 18" stroke="var(--color-ball-seam)" stroke-width="1.6" fill="none"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="figs" id="figs"></div>
+</section>
+
+<section class="sheet">
+  <h2>Classement <a href="classement.html">Tableau complet</a></h2>
+  <div class="search">
+    <input id="q" type="search" placeholder="Rechercher un club, un joueur ou un entraîneur" autocomplete="off" aria-label="Recherche">
+    <ul id="pj"></ul>
+  </div>
+  <ul class="fav" id="fav" style="margin-bottom:var(--space-lg)"></ul>
+  <div class="clubs" id="cl" style="margin-top:var(--space-lg)"></div>
+</section>
+
+<section class="sheet">
+  <h2>Meilleurs marqueurs <a href="joueurs.html">Tous les joueurs</a></h2>
+  <div class="scorers" id="sc"></div>
+</section>
+
+<section class="sheet">
+  <h2>Prochains matchs <a href="calendrier.html">Calendrier</a></h2>
+  <div class="nxt" id="nx"></div>
+</section>
+
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="photos.js"></script>
+<script>
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const VILLE = {"Paris Basketball":"Paris","Le Mans Sarthe Basket":"Le Mans","Nanterre 92":"Nanterre","LDLC ASVEL":"Lyon-Villeurbanne","JDA Dijon":"Dijon","Chorale Roanne":"Roanne","SIG Strasbourg":"Strasbourg","Cholet Basket":"Cholet","Élan Chalon":"Chalon-sur-Saône","SLUC Nancy":"Nancy","Boulazac Basket":"Boulazac","JL Bourg":"Bourg-en-Bresse","Saint-Quentin BB":"Saint-Quentin","Élan Béarnais":"Pau-Lacq-Orthez","BCM Gravelines-Dunkerque":"Gravelines","Limoges CSP":"Limoges"};
+const $ = id => document.getElementById(id);
+const num = x => parseFloat(String(x).replace(",", ".")) || 0;
+const bilan = {};
+MATCHS.forEach(([, , h, hs, as, a]) => { for (const [t, w] of [[h, hs > as], [a, as > hs]]) { const b = bilan[t] ||= { v: 0, d: 0 }; w ? b.v++ : b.d++; } });
+const T = Object.keys(CLUBS).sort((x, y) => CLUBS[x].rank - CLUBS[y].rank);
+
+// chiffres de la ligue, tous calculés depuis les matchs joués
+const pts = MATCHS.reduce((s, m) => s + m[3] + m[4], 0);
+$("figs").innerHTML = [[16, "clubs"], [MATCHS.length, "matchs joués"], [(pts / (2 * MATCHS.length)).toFixed(1).replace(".", ","), "points par équipe et par match"], [Object.keys(STATS).length, "joueurs suivis"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+
+// clubs
+$("cl").innerHTML = T.map(t => { const b = bilan[t] || { v: 0, d: 0 };
+  return `<a class="club" href="equipe.html?team=${encodeURIComponent(t)}" style="--c:${COULEURS[t]}"><div class="bgph" data-t="${t}"></div><img src="logos/${LOGOS[t]}" alt=""><span class="rk">${CLUBS[t].rank}</span><b>${t}</b><span>${VILLE[t]}</span><em>${2 * b.v + b.d} pts, ${b.v}V ${b.d}D</em></a>`; }).join("");
+document.querySelectorAll(".bgph").forEach(e => { const u = "equipes/" + encodeURIComponent(e.dataset.t) + ".jpg", im = new Image(); im.onload = () => e.style.backgroundImage = `url("${u}")`; im.src = u; });
+const cards = [...document.querySelectorAll(".club")];
+
+// favoris
+const ft = localStorage.getItem("favTeam"), fp = JSON.parse(localStorage.getItem("favPlayers") || "[]").filter(k => STATS[k]);
+if (CLUBS[ft] || fp.length) {
+  const nx = ft && A_VENIR.find(m => m[2] === ft || m[3] === ft);
+  $("fav").innerHTML = (CLUBS[ft] ? `<li><a href="equipe.html?team=${encodeURIComponent(ft)}"><b>Mon équipe : ${ft}</b> <small>${CLUBS[ft].rank}e du classement${nx ? `, prochain match J${nx[0]}, ${nx[1]}, ${nx[2]} – ${nx[3]}` : ""}</small></a></li>` : "") +
+    fp.map(k => `<li><a href="joueur.html?p=${k}"><b>${STATS[k].n}</b> <small>${STATS[k].p}, ${TEAMS[STATS[k].t] || STATS[k].t}, ${STATS[k].v[1]} pts par match</small></a></li>`).join("");
+} else $("fav").remove();
+
+// meilleurs marqueurs
+const best = Object.entries(STATS).filter(([k, x]) => x.r && PHOTOS[k]).sort((a, b) => num(b[1].v[1]) - num(a[1].v[1])).slice(0, 5);
+$("sc").innerHTML = best.map(([k, x]) => `<a href="joueur.html?p=${k}"><div class="ph"><img src="${PHOTOS[k]}" alt="" loading="lazy"></div><b>${x.n}</b><span class="pts">${x.v[1]}</span><small>points par match, ${TEAMS[x.t] || x.t}</small></a>`).join("");
+
+// prochains matchs
+const nxt = A_VENIR.filter(m => /\d\d:\d\d$/.test(m[1])).slice(0, 3);
+$("nx").innerHTML = nxt.map(([j, d, h, a]) => `<a href="calendrier.html?team=${encodeURIComponent(h)}"><span class="t">${d.replace(/^\S+ /, "")}</span><b>${h} – ${a}</b><small>Journée ${j}</small></a>`).join("");
+
+// recherche
+$("q").addEventListener("input", e => {
+  const q = norm(e.target.value.trim());
+  cards.forEach(c => c.style.display = norm(c.textContent).includes(q) ? "" : "none");
+  const found = q.length < 2 ? [] : Object.entries(STATS).filter(([, x]) => norm(x.n).includes(q)).slice(0, 8);
+  const coachs = q.length < 2 ? [] : COACHS.filter(c => norm(c[0]).includes(q));
+  $("pj").innerHTML = coachs.map(([n, club, , note]) => `<li><a href="coach.html?c=${encodeURIComponent(n)}"><b>${n}</b> <small>Entraîneur, ${club}${note ? " (" + note + ")" : ""}</small></a></li>`).join("") +
+    found.map(([k, x]) => `<li><a href="joueur.html?p=${k}"><b>${x.n}</b> <small>${x.p}, ${TEAMS[x.t] || x.t}</small></a></li>`).join("");
+});
+
+// signature : les marqueurs tirent au panier
+(function () {
+  const stage = $("stage"), ball = $("ball"), tag = $("tag"), ring = $("ring"), hoop = $("hoop");
+  const shooters = Object.entries(STATS).filter(([k, x]) => x.r && PHOTOS[k]).sort((a, b) => num(b[1].v[1]) - num(a[1].v[1])).slice(0, 3);
+  if (!shooters.length) { stage.remove(); return; }
+  const imgs = shooters.map(([k, x], i) => { const im = new Image(); im.className = "pl"; im.alt = ""; im.src = PHOTOS[k]; im.style.left = (2 + i * 24) + "%"; stage.prepend(im); return im; });
+  const show = i => { imgs.forEach((m, j) => m.classList.toggle("on", j === i)); const x = shooters[i][1]; tag.querySelector("b").textContent = x.n; tag.querySelector("span").textContent = x.v[1] + " pts par match";
+    const r = imgs[i].getBoundingClientRect(), s = stage.getBoundingClientRect(); tag.style.transform = `translate(${Math.max(0, r.left - s.left)}px, ${Math.max(0, r.top - s.top - 58)}px)`; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0;
+  const shoot = () => {
+    const s = stage.getBoundingClientRect(), r = imgs[i].getBoundingClientRect(), rim = ring.getBoundingClientRect();
+    if (!r.width) { setTimeout(shoot, 300); return; }
+    show(i);
+    const x0 = r.left - s.left + r.width * .72, y0 = r.top - s.top + r.height * .12, x1 = rim.left - s.left + rim.width / 2 - 14, y1 = rim.top - s.top + 4 - 14, up = 150 + Math.abs(y1 - y0) * .2;
+    const k = []; for (let t = 0; t <= 1.001; t += 1 / 28) k.push({ transform: `translate(${x0 + (x1 - x0) * t}px, ${y0 + (y1 - y0) * t - 4 * up * t * (1 - t)}px) rotate(${t * 540}deg)`, opacity: 1 });
+    ball.animate(k, { duration: 1300, easing: "linear", fill: "forwards" }).onfinish = () => {
+      ring.classList.remove("swish"); void ring.getBoundingClientRect(); ring.classList.add("swish");
+      ball.animate([{ transform: `translate(${x1}px, ${y1}px)`, opacity: 1 }, { transform: `translate(${x1}px, ${y1 + 90}px)`, opacity: 0 }], { duration: 450, easing: "ease-in", fill: "forwards" });
+      i = (i + 1) % shooters.length; setTimeout(shoot, 1100);
+    };
+  };
+  imgs[imgs.length - 1].addEventListener("load", () => { show(0); if (!reduce) setTimeout(shoot, 600); });
+  if (imgs[imgs.length - 1].complete) { show(0); if (!reduce) setTimeout(shoot, 600); }
+  if (reduce) ball.style.display = "none";
+})();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
