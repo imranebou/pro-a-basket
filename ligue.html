@@ -120,6 +120,7 @@
     $("fv").onclick = () => { const x = FC(), i = x.indexOf(FK); i < 0 ? x.push(FK) : x.splice(i, 1); localStorage.setItem("favClubs", JSON.stringify(x)); fv(); }; fv();
     $("cf").innerHTML = [[b[0] || "-", "au classement"], [b[4] + "-" + b[5], "victoires-défaites"], [b[6] > 0 ? "+" + b[6] : b[6], "différence de points"], [l.joueurs.filter(j => j[3] === c).length, "joueurs"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
     const f = (l.clubs || {})[c] || (l.clubs && Object.entries(l.clubs).find(([n]) => n.toLowerCase() === c.toLowerCase()) || [])[1] || {};
+    FOND((l.logos || {})[c]);
     const web = f.url && !f.url.includes("ffbb.com") && !f.url.includes("basketlfb");
     $("ci").innerHTML = FICHE({ ...f, ...(typeof COORD !== "undefined" && COORD[cle + "|" + c] || {}), url: web ? f.url : (typeof COORD !== "undefined" && COORD[cle + "|" + c] ? f.url : ""), fiche: web ? "" : f.url });
     const eff = l.joueurs.filter(j => j[3] === c);

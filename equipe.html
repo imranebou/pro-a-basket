@@ -45,6 +45,7 @@ if (c) {
   bg.onload = () => { const hd = document.querySelector("header"); hd.style.backgroundImage = `url("${u}")`; hd.classList.add("has-bg"); }; bg.src = u;
   const fv = () => $("fv").textContent = localStorage.getItem("favTeam") === team ? "Mon équipe (retirer)" : "Définir comme mon équipe";
   $("fv").onclick = () => { localStorage.getItem("favTeam") === team ? localStorage.removeItem("favTeam") : localStorage.setItem("favTeam", team); fv(); }; fv();
+  FOND("logos/" + LOGOS[team]);
   $("lg").src = "logos/" + LOGOS[team]; $("lg").style.display = "inline-block";
   $("info").innerHTML = [["Classement officiel", c.rank + "e sur 16"], ["Propriétaire", c.owner], ["Entraîneur", COACHS.filter(k => k[1] === team && c.coach.includes(k[0])).map(k => `<a href="coach.html?c=${encodeURIComponent(k[0])}">${k[0]}</a>`).join(" ou ") || c.coach],
     ["Capitaine", c.cap], ["Salle", MAPS(c.salle, team)], ["Fondation", c.fond], ["Site officiel", `<a href="${SITES[team]}" target="_blank" rel="noopener">${SITES[team].replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a>`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");

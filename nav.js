@@ -12,6 +12,8 @@ window.YT = '<img class="yt" src="logos/diffuseurs/youtube.svg" alt="YouTube">';
 window.SOC = { yt: YT, fb: '<img class="yt" src="logos/reseaux/facebook.svg" alt="Facebook">', ig: '<img class="yt" src="logos/reseaux/instagram.svg" alt="Instagram">' };
 window.SOC.x = '<img class="yt" src="logos/reseaux/x.svg" alt="X">'; window.SOC.tt = '<img class="yt" src="logos/reseaux/tiktok.svg" alt="TikTok">';
 // bloc « coordonnées et réseaux » d'un club : f = {adresse, tel, mail, url (site du club), fiche (page de la ligue), billetterie, staff, yt, fb, ig, x, tt} ; seul ce qui existe est affiché
+// fond d'écran d'une page de club : son logo, très discret
+window.FOND = u => { if (!u) return; let b = document.getElementById("bgl"); if (!b) { b = document.createElement("div"); b.id = "bgl"; document.body.prepend(b); } b.style.backgroundImage = `url("${String(u).replace(/"/g, "%22")}")`; };
 window.FICHE = f => {
   const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), lk = (u, t) => `<a href="${e(u)}" target="_blank" rel="noopener">${t}</a>`;
   const net = [["yt", "YouTube"], ["fb", "Facebook"], ["ig", "Instagram"], ["x", "X"], ["tt", "TikTok"]].filter(([c]) => f[c]).map(([c, t]) => lk(f[c], SOC[c] + t)).join(" ");

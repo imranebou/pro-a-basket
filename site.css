@@ -456,3 +456,6 @@ img.yt { height: 16px; width: 16px; object-fit: contain; } img.yt[alt="YouTube"]
 
 .sw { color: var(--color-ink); } .sl { color: color-mix(in oklab, var(--color-ink) 55%, transparent); }
 .jr .jour .sb .t img { border-radius: 50%; object-fit: cover; object-position: top; }
+
+/* logo du club en fond d'écran */
+#bgl { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .12; background-repeat: no-repeat; background-position: center; background-size: min(70vw, 560px); }
