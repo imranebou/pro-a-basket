@@ -237,6 +237,8 @@ html.dark .figs b, html.dark .s b, html.dark .scorers .pts { color: var(--color-
 
 /* rideau de transition entre les onglets */
 #wipe { position: fixed; inset: 0; z-index: var(--z-toast); background: var(--color-accent); border-right: var(--space-sm) solid var(--color-blue); transform: translateX(-102%); transition: transform var(--dur-long) var(--ease-in-out); pointer-events: none; }
+#wipe { display: grid; place-items: center; }
+#wipe img { height: 9rem; max-width: 70vw; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-md); }
 #wipe.cover { transform: translateX(0); pointer-events: auto; }
 #wipe.out { transform: translateX(102%); }
 
@@ -326,3 +328,4 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
 }
 footer.site .mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
 footer.site .mark img.inetum { background: var(--color-band); height: 56px; padding: var(--space-sm) var(--space-md); }
+.sb small strong { color: var(--color-ink); font-weight: 700; }

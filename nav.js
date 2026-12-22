@@ -48,13 +48,18 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   const w = d.createElement("div"); w.id = "wipe"; d.body.append(w);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (sessionStorage.getItem("wipe") && !reduce) {
-    sessionStorage.removeItem("wipe"); w.style.transition = "none"; w.classList.add("cover");
-    void w.offsetWidth; setTimeout(() => { w.style.transition = ""; w.classList.remove("cover"); w.classList.add("out"); }, 40);
+    const k = sessionStorage.getItem("wipe"); sessionStorage.removeItem("wipe"); w.style.transition = "none"; w.classList.add("cover");
+    if (LOGO_LIGUE[k]) w.innerHTML = `<img src="${LOGO_LIGUE[k]}" alt="">`;
+    void w.offsetWidth; setTimeout(() => { w.style.transition = ""; w.classList.remove("cover"); w.classList.add("out"); }, LOGO_LIGUE[k] ? 450 : 40);
   }
   addEventListener("pageshow", e => { if (e.persisted) { w.className = ""; sessionStorage.removeItem("wipe"); } });
   d.addEventListener("click", e => {
     const a = e.target.closest("#nav a, footer.site a"); if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname && a.search === location.search) return;
-    e.preventDefault(); sessionStorage.setItem("wipe", "1"); w.className = "cover"; setTimeout(() => location.href = a.href, 380);
+    e.preventDefault();
+    // changement de ligue : le rideau porte le logo de la ligue d'arrivée (onglets du haut et tuiles de l'accueil)
+    const k = a.closest(".comps, .tuiles") && !a.classList.contains("home") ? (a.pathname.endsWith("ligue.html") ? new URLSearchParams(a.search).get("l") : "elite") : "";
+    const logo = k && k !== (typeof comp === "undefined" ? "" : comp) ? k : "";
+    sessionStorage.setItem("wipe", logo || "1"); w.className = "cover"; if (logo) w.innerHTML = `<img src="${LOGO_LIGUE[logo]}" alt="">`; setTimeout(() => location.href = a.href, logo ? 650 : 380);
   });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 })();

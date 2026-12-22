@@ -34,7 +34,7 @@
     $ = id => document.getElementById(id);
     $("auj-t").textContent = jour === auj ? "Aujourd’hui" : "Prochains matchs, " + jour.split("-").reverse().join("/");
     $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(([, h, lg, a, as, bs, b, u, la, lb]) => { const ok = as !== null;
-      return `<a class="sb" href="${u}"><small>${ok ? "" : `<b class="hr">${h}</b>, `}${e(lg)}</small><span class="t${ok && as > bs ? " win" : ""}">${la ? im(la) : "<span></span>"}<b>${e(a)}</b><i>${ok ? as : ""}</i></span><span class="t${ok && bs > as ? " win" : ""}">${lb ? im(lb) : "<span></span>"}<b>${e(b)}</b><i>${ok ? bs : ""}</i></span></a>`; }).join("");
+      return `<a class="sb" href="${u}"><small>${ok ? "" : `<b class="hr">${h}</b>, `}<strong>${e(lg)}</strong></small><span class="t${ok && as > bs ? " win" : ""}">${la ? im(la) : "<span></span>"}<b>${e(a)}</b><i>${ok ? as : ""}</i></span><span class="t${ok && bs > as ? " win" : ""}">${lb ? im(lb) : "<span></span>"}<b>${e(b)}</b><i>${ok ? bs : ""}</i></span></a>`; }).join("");
     $("auj").hidden = false;
   }
 </script>
