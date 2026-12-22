@@ -34,9 +34,23 @@ else {
   $("t").textContent = h + " contre " + a; $("sub").textContent = "Journée " + j + ", " + FR(d);
   document.title = h + " contre " + a + ", Pro A";
   const lg = t => `<a href="equipe.html?team=${encodeURIComponent(t)}"><img src="logos/${LOGOS[t]}" alt=""><b>${t}</b></a>`;
-  $("sc").innerHTML = `<div class="m ${played ? "fin" : "avenir"}"><div>${lg(h)}</div><div class="sc">${played ? played[3] + " - " + played[4] : (/\d\d:\d\d$/.exec(d) || ["Horaire à confirmer"])[0]}</div><div>${lg(a)}</div><div class="et">${played ? "Terminé" : "À venir"}</div></div>`;
+  $("sc").innerHTML = `<div class="m ${played ? "fin" : "avenir"}"><div>${lg(h)}</div><div class="sc" id="live-score">${played ? played[3] + " - " + played[4] : (/\d\d:\d\d$/.exec(d) || ["Horaire à confirmer"])[0]}</div><div>${lg(a)}</div><div class="et" id="live-status">${played ? "Terminé" : "À venir"}</div></div>`;
   const hr = /(\d\d\/\d\d\/\d{4}) (\d\d:\d\d)/.exec(FR(d));
   if (!played && hr) $("sc").insertAdjacentHTML("afterend", `<p><button type="button" class="btn" id="ics">Ajouter à mon agenda</button></p>`), $("ics").onclick = () => ICS(h + " – " + a, hr[1].split("/").reverse().join("-"), hr[2], CLUBS[h].salle);
+  function refreshLiveStatus() {
+    if (played || !hr) return;
+    const [day, month, year] = hr[1].split("/").map(Number);
+    const [hour, minute] = hr[2].split(":").map(Number);
+    const start = new Date(year, month - 1, day, hour, minute).getTime();
+    const inProgress = Date.now() >= start && Date.now() - start < 2.5 * 3600e3;
+    if (inProgress) {
+      $("sc").firstElementChild.className = "m cours";
+      $("live-score").textContent = "–";
+      $("live-status").innerHTML = '<span class="dot"></span> En cours · score en attente de publication';
+    }
+  }
+  refreshLiveStatus();
+  if (!played) setInterval(refreshLiveStatus, 30000);
   const vid = VIDEOS[h + "|" + a];
   $("info").innerHTML = [["Salle", MAPS(CLUBS[h].salle, h)], ["Diffusion", played ? BC(d) + " <small>rediffusion et résumé sur DAZN</small>" : BC(d) + ' <small>à confirmer auprès de la ligue</small>'],
     played ? ["Résumé vidéo", `<a href="${vid ? "https://www.youtube.com/watch?v=" + vid : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">${vid ? YT + "Voir le résumé (DAZN)" : YT + "Chercher le résumé sur YouTube"}</a>`] : ["Billetterie", `<a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a>`]]
