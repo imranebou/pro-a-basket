@@ -81,7 +81,7 @@
 
   // calendrier : cartes de score
   // carte de match : lignes cliquables vers le face-à-face, puis liens « où regarder » quand la ligue en indique
-  const dif = DIF;
+  const dif = (m, ok) => DIF(m, ok, ((LIGUES[cle] || {}).clubs || {})[m[3]]);
   const sb = m => { const ok = m[4] !== null, h = ok && m[4] > m[5], a = ok && m[5] > m[4], u = `duel.html?l=${cle}&a=${encodeURIComponent(m[3])}&b=${encodeURIComponent(m[6])}`;
     return `<div class="sb"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small>` +
       `<a class="t${h ? " win" : ""}" href="${u}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></a><a class="t${a ? " win" : ""}" href="${u}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></a>${dif(m, ok)}</div>`; };

@@ -9,10 +9,12 @@ window.MAPS = (salle, club) => `<a href="${MAPURL(salle, club)}" target="_blank"
 window.MAPLINK = (h) => `<a href="${MAPURL(CLUBS[h].salle, h)}" target="_blank" rel="noopener">${CLUBS[h].salle}, Google Maps</a>`;
 window.YT = '<img class="yt" src="logos/diffuseurs/youtube.svg" alt="YouTube">';
 // liens « où regarder » d'un match de ligue : m[7] = un ou plusieurs liens (séparés par un espace), m[8] = statistiques en direct
-window.DIF = (m, ok) => {
+window.DIF = (m, ok, club) => {
   const nom = u => /lnb\.tv/.test(u) ? "LNB TV" : /dazn/.test(u) ? "DAZN" : /bfmtv\.com\/([^/]+)/.test(u) ? "BFM " + u.match(/bfmtv\.com\/([^/]+)/)[1].replace(/-/g, " ") : /youtube/.test(u) ? "YouTube" : "le site de diffusion";
   const l = (m[7] || "").split(" ").filter(Boolean).map(u => `<a href="${u}" target="_blank" rel="noopener">${/youtube/.test(u) ? YT + " " : ""}${ok ? "Revoir" : "Regarder"} sur ${nom(u)}</a>`).join("");
-  return l || m[8] ? `<span class="dif">${l}${m[8] ? `<a href="${m[8]}" target="_blank" rel="noopener">Statistiques en direct</a>` : ""}</span>` : "";
+  // pas de lien pour ce match : réseaux du club qui reçoit (chaîne YouTube, Facebook, Instagram), s'ils sont connus
+  const r = !l && club ? [["yt", YT + " Chaîne YouTube du club"], ["fb", "Facebook du club"], ["ig", "Instagram du club"]].filter(([c]) => club[c]).map(([c, t]) => `<a href="${club[c]}" target="_blank" rel="noopener">${t}</a>`).join("") : "";
+  return l || r || m[8] ? `<span class="dif">${l}${r}${m[8] ? `<a href="${m[8]}" target="_blank" rel="noopener">Statistiques en direct</a>` : ""}</span>` : "";
 };
 window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" target="_blank" rel="noopener" title="Voir sur DAZN"><img src="logos/diffuseurs/dazn.svg" alt="DAZN"></a>${/^dim\. .* 19:00$/.test(d) ? `<a href="https://www.lequipe.fr/tv/" target="_blank" rel="noopener" title="Voir sur La Chaîne L'Équipe"><img src="logos/diffuseurs/lequipe.png" alt="La Chaîne L'Équipe"></a><em>en clair</em>` : ""}</span>`;
 (function () {

@@ -201,4 +201,14 @@ if __name__ == "__main__":
 
         r["logos"] = {k: v for k, v in r["logos"].items() if v}
     res["_maj"] = date.today().strftime("%d/%m/%Y")
+    # réseaux des clubs : Facebook et Instagram listés sur la fiche du club (sans ceux de la fédération), chaîne YouTube vue sur ses matchs
+    for k in ("nm1", "wonderligue"):
+        for nom, c in res.get(k, {}).get("clubs", {}).items():
+            try: h = get(c["url"]) if c.get("url") else ""
+            except Exception: h = ""
+            for cle, motif in (("fb", r"https://www\.facebook\.com/(?!ffbasketball|profile\.php)[^\"'<>\s?#]+"), ("ig", r"https://www\.instagram\.com/(?!ffbb_officiel)[^\"'<>\s?#]+")):
+                m = re.search(motif, h)
+                if m: c[cle] = m.group(0)
+            yt = [m[7] for m in res[k]["matchs"] if m[3] == nom and len(m) > 7 and re.search(r"youtube\.com/(@[^/]+/streams|c/)", m[7] or "")]
+            if yt: c["yt"] = yt[0]
     open("ligues.js", "w").write("const LIGUES = " + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
