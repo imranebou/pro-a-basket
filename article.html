@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Article, Pro A</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pro A, les articles du basket français">
+<meta property="og:description" content="Résultats, classements, derbys et articles du basket français : Betclic Élite, Élite 2, NM1 et Wonderligue.">
+<meta property="og:image" content="https://imranebou.github.io/pro-a-basket/logos/betclic.png">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,7 +28,7 @@
 <script src="nav.js"></script>
 <script>
   const id = new URLSearchParams(location.search).get("id"), tous = ARTICLES(), a = tous.find(x => x.id === id);
-  if (!a) { document.getElementById("t").textContent = "Article introuvable"; document.getElementById("tx").textContent = "Cet article n’est plus affiché : les articles suivent les données du jour. Retrouvez les derniers dans les archives."; }
+  if (!a) { document.getElementById("t").textContent = "Article introuvable"; document.getElementById("tx").textContent = "Cet article n’est plus affiché : les articles suivent les données du jour. Retrouvez les derniers ci-dessous ou dans les archives."; plus.innerHTML = tous.slice(0, 6).map(CARTE).join(""); }
   else {
     document.title = a.titre + ", Pro A"; t.textContent = a.titre; lg.innerHTML = "<b></b>"; lg.firstChild.textContent = a.lg;
     im.innerHTML = a.img; tx.textContent = a.texte; co.innerHTML = a.corps; fi.href = a.url;
