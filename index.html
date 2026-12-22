@@ -52,9 +52,10 @@
   const CK = nom => ({ "Betclic Élite": "elite", "Élite 2": "elite2", NM1: "nm1", Wonderligue: "wonderligue" })[nom] || "elite";
   const im = u => u ? `<img src="${e(u)}" alt="">` : "<span></span>", ligne = m => `<li><a href="${m[7]}"><b>${e(m[2])}</b> ${m[4] !== null ? `${e(m[3])} <em>${m[4]}-${m[5]}</em> ${e(m[6])}` : `${e(m[3])} contre ${e(m[6])}`}</a></li>`;
   // dans combien de minutes commence un match d'aujourd'hui (null si passé ou lointain)
+  const enCours = m => { if (m[0] !== auj || m[4] !== null || !m[1]) return false; const [h, mi] = m[1].split(":"), d = (n - new Date(n.getFullYear(), n.getMonth(), n.getDate(), +h, +mi)) / 6e4; return d >= 0 && d <= 150; }; // commencé depuis moins de 2 h 30, score pas encore publié
   const dans = m => { if (m[0] !== auj || m[4] !== null || !m[1]) return null; const [h, mi] = m[1].split(":"), d = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate(), +h, +mi) - n) / 6e4); return d >= 0 && d <= 120 ? d : null; };
   const carte = m => { const ok = m[4] !== null, d = dans(m);
-    return `<a class="sb${d !== null ? " soon" : ""}" data-k="${CK(m[2])}" href="${m[7]}"><small>${ok ? "" : `<b class="hr">${m[1]}</b>, `}<strong>${e(m[2])}</strong>${d !== null ? ` <em>dans ${d} min</em>` : ""}</small><span class="t${ok && m[4] > m[5] ? " win" : ""}">${im(m[8])}<b>${e(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${ok && m[5] > m[4] ? " win" : ""}">${im(m[9])}<b>${e(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
+    return `<a class="sb${d !== null ? " soon" : ""}" data-k="${CK(m[2])}" href="${m[7]}"><small>${ok ? "" : `<b class="hr">${m[1]}</b>, `}<strong>${e(m[2])}</strong>${d !== null ? ` <em>dans ${d} min</em>` : ""}${enCours(m) ? ` <em class="enc">en cours</em>` : ""}</small><span class="t${ok && m[4] > m[5] ? " win" : ""}">${im(m[8])}<b>${e(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${ok && m[5] > m[4] ? " win" : ""}">${im(m[9])}<b>${e(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
   const tri = (x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]);
   let filtre = "";
 
@@ -111,6 +112,7 @@
   $("flt").innerHTML = ["Toutes les ligues", ...LG].map((t, k) => `<button type="button" class="btn${k ? "" : " p"}" data-k="${({ "Betclic Élite": "elite", "Élite 2": "elite2", NM1: "nm1", Wonderligue: "wonderligue" })[t] || ""}" data-l="${k ? e(t) : ""}">${e(t)}</button>`).join("");
   $("flt").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; filtre = b.dataset.l; $("flt").querySelectorAll("button").forEach(x => x.classList.toggle("p", x === b)); rend(); };
   rend();
+  setInterval(rend, 6e4); // « dans X min » et « en cours » restent à jour
 })();
 </script>
 </body>

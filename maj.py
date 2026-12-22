@@ -231,8 +231,10 @@ def videos(played, known):
 
 def main():
     sans_videos = "--sans-videos" in sys.argv
+    rapide = "--rapide" in sys.argv
     cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
     data = open(os.path.join(HERE, "data.js"), encoding="utf-8").read()
+    avant = data
 
     print("Calendrier et résultats…")
     played, fixtures = calendrier()
@@ -246,6 +248,11 @@ def main():
     # CLUBS est écrit sur plusieurs lignes : on le réécrit en entier
     for t, c in clubs.items(): c["rank"] = order.index(t) + 1
     data = data[:mc.start()] + "const CLUBS = " + json.dumps(clubs, ensure_ascii=False, indent=1) + ";\n" + data[mc.end():]
+
+    if rapide:  # direct : scores et classement seulement, écrit uniquement si quelque chose a changé
+        if data != avant: open(os.path.join(HERE, "data.js"), "w", encoding="utf-8").write(data)
+        print("Direct :", "mis à jour" if data != avant else "rien de nouveau")
+        return
 
     print("Joueurs…")
     stats, photos, rosters = joueurs(cache, data)
@@ -266,6 +273,10 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--rapide" in sys.argv:  # lancé toutes les 3 min par launchd (fr.proa.direct) ; hors 12h-23h on ne fait rien
+        if 12 <= datetime.datetime.now().hour <= 23:
+            main(); sys.stdout.flush(); os.execv(os.path.join(HERE, "publier.sh"), ["publier.sh"])
+        sys.exit(0)
     main()
     # autres ligues, puis mise en ligne : une erreur ici ne bloque pas la mise à jour principale
     import subprocess
