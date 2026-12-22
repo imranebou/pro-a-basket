@@ -22,15 +22,14 @@
     <section class="arts-s" id="dby" hidden><h3 id="dby-t"></h3><div class="dbys" id="dby-l"></div></section>
   <section class="arts-s" id="art-s"><h3>Les articles</h3><div class="arts" id="arts"></div><p><a href="archives.html">Voir les résultats des jours précédents</a></p></section>
   <section class="arts-s"><h3>Derniers résultats</h3><div class="sbs jour" id="res"></div></section>
+  <section class="arts-s"><h3>En tête des classements</h3><div class="sbs jour" id="tete"></div></section>
+  <section class="arts-s"><h3>Meilleurs passeurs</h3><div class="sbs jour" id="pass"></div></section>
+  <section class="arts-s"><h3>Meilleurs rebondeurs</h3><div class="sbs jour" id="reb"></div></section>
   <div class="cols">
     <div class="col">
       <section id="inf" hidden><h3>Infos du jour</h3><ul id="inf-l"></ul></section>
     </div>
     <div class="col">
-      <section><h3>En tête des classements</h3><ul id="tete"></ul></section>
-      <section><h3>Meilleurs marqueurs</h3><ul id="marq"></ul></section>
-      <section><h3>Meilleurs passeurs</h3><ul id="pass"></ul></section>
-      <section><h3>Meilleurs rebondeurs</h3><ul id="reb"></ul></section>
     </div>
   </div>
 </main>
@@ -95,16 +94,16 @@
     // en tête des classements
     const tete = [], bilan = t => { let v = 0, d = 0; MATCHS.forEach(m => { if (m[2] === t) m[3] > m[4] ? v++ : d++; else if (m[5] === t) m[4] > m[3] ? v++ : d++; }); return v + "-" + d; };
     const c1 = Object.keys(CLUBS).find(c => CLUBS[c].rank === 1);
-    if (c1) tete.push(["Betclic Élite", c1, bilan(c1), "equipe.html?team=" + encodeURIComponent(c1)]);
-    Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && Object.entries(l.classement).forEach(([p, rs]) => { const r = rs[0]; tete.push([l.nom + (Object.keys(l.classement).length > 1 ? ", " + p.replace(/ (\w)$/, (_, c) => " " + c.toUpperCase()) : ""), r[1], r[4] + "-" + r[5], "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(r[1])]); }));
-    $("tete").innerHTML = tete.filter(t => !filtre || t[0].startsWith(filtre)).map(([lg, c, b, u]) => `<li><a href="${u}"><b>${e(lg)}</b> ${e(c)} <em>${b}</em></a></li>`).join("");
+    if (c1) tete.push(["Betclic Élite", c1, bilan(c1), "equipe.html?team=" + encodeURIComponent(c1), LOGOS[c1] ? "logos/" + LOGOS[c1] : ""]);
+    Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && Object.entries(l.classement).forEach(([p, rs]) => { const r = rs[0]; tete.push([l.nom + (Object.keys(l.classement).length > 1 ? ", " + p.replace(/ (\w)$/, (_, c) => " " + c.toUpperCase()) : ""), r[1], r[4] + "-" + r[5], "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(r[1]), (l.logos || {})[r[1]] || ""]); }));
+    $("tete").innerHTML = tete.filter(t => !filtre || t[0].startsWith(filtre)).map(([lg, c, b, u, lo]) => `<a class="sb" data-k="${CK(lg.split(",")[0])}" href="${u}"><small><strong>${e(lg)}</strong>, 1er</small><span class="t win">${im(lo)}<b>${e(c)}</b><i>${b}</i></span></a>`).join("");
     // meilleurs marqueurs, passeurs, rebondeurs
     const top = (id, bi, lj, unite) => { const out = [], bp = Object.entries(STATS).sort((x, y) => num(y[1].v[bi]) - num(x[1].v[bi]))[0];
       if (bp && (!filtre || filtre === "Betclic Élite")) out.push(["Betclic Élite", bp[1].n, bp[1].t, bp[1].v[bi], "joueur.html?p=" + bp[0]]);
       Object.entries(LIGUES).forEach(([k, l]) => { if (k[0] === "_" || (filtre && l.nom !== filtre)) return; const j = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[lj] - x[lj])[0];
         if (j) out.push([l.nom, j[0], j[3], vir(j[lj]), "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0])]); });
-      $(id).innerHTML = out.map(([lg, nom, c, p, u]) => `<li><a href="${u}"><b>${e(lg)}</b> ${e(nom)} <small>${e(c)}</small> <em>${p} ${unite}</em></a></li>`).join(""); };
-    top("marq", 1, 5, "pts"); top("pass", 3, 7, "passes"); top("reb", 2, 6, "rebonds");
+      $(id).innerHTML = out.map(([lg, nom, c, p, u]) => `<a class="sb" data-k="${CK(lg)}" href="${u}"><small><strong>${e(lg)}</strong></small><span class="t win">${im("")}<b>${e(nom)}</b><i>${p}</i></span><span class="t">${im("")}<b>${e(c)}</b><i>${unite}</i></span></a>`).join(""); };
+    top("pass", 3, 7, "passes"); top("reb", 2, 6, "rebonds");
   }
 
   // filtre par ligue
