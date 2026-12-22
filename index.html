@@ -100,7 +100,7 @@
   }
 
   // filtre par ligue
-  $("flt").innerHTML = ["Toutes les ligues", ...LG].map((t, k) => `<button type="button" class="btn${k ? "" : " p"}" data-l="${k ? e(t) : ""}">${e(t)}</button>`).join("");
+  $("flt").innerHTML = ["Toutes les ligues", ...LG].map((t, k) => `<button type="button" class="btn${k ? "" : " p"}" data-k="${({ "Betclic Élite": "elite", "Élite 2": "elite2", NM1: "nm1", Wonderligue: "wonderligue" })[t] || ""}" data-l="${k ? e(t) : ""}">${e(t)}</button>`).join("");
   $("flt").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; filtre = b.dataset.l; $("flt").querySelectorAll("button").forEach(x => x.classList.toggle("p", x === b)); rend(); };
   rend();
 })();

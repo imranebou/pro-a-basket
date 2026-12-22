@@ -323,7 +323,7 @@ footer.site .mark { display: flex; flex-wrap: wrap; align-items: center; gap: va
 footer.site .mark img.inetum { background: var(--color-band); height: 56px; padding: var(--space-sm) var(--space-md); }
 .sb small strong { color: var(--color-ink); font-weight: 700; }
 /* fond du rideau assorti au logo de la ligue */
-:root { --wipe-elite: oklch(36% 0.20 268); --wipe-elite2: oklch(50% 0.22 27); --wipe-nm1: oklch(40% 0.15 255); --wipe-wonderligue: oklch(44% 0.19 12); }
+:root { --wipe-elite: oklch(36% 0.20 268); --wipe-elite2: oklch(52% 0.15 55); --wipe-nm1: oklch(42% 0.10 195); --wipe-wonderligue: oklch(42% 0.18 330); }
 #wipe[data-l="elite"] { background: var(--wipe-elite); } #wipe[data-l="elite2"] { background: var(--wipe-elite2); }
 #wipe[data-l="nm1"] { background: var(--wipe-nm1); } #wipe[data-l="wonderligue"] { background: var(--wipe-wonderligue); }
 
@@ -391,3 +391,12 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 /* images créées : fond à la couleur de la ligue */
 .dby { --lgc: var(--color-blue); --lgd: color-mix(in oklab, var(--lgc) 65%, var(--color-band)); }
 .dby.lg-elite { --lgc: var(--wipe-elite); } .dby.lg-elite2 { --lgc: var(--wipe-elite2); } .dby.lg-nm1 { --lgc: var(--wipe-nm1); } .dby.lg-wonderligue { --lgc: var(--wipe-wonderligue); }
+
+/* ligue active : sa propre couleur, plus de rouge */
+#nav .comps > a[data-k="elite"][aria-current], .flt .btn.p[data-k="elite"] { --lc: var(--wipe-elite); }
+#nav .comps > a[data-k="elite2"][aria-current], .flt .btn.p[data-k="elite2"] { --lc: var(--wipe-elite2); }
+#nav .comps > a[data-k="nm1"][aria-current], .flt .btn.p[data-k="nm1"] { --lc: var(--wipe-nm1); }
+#nav .comps > a[data-k="wonderligue"][aria-current], .flt .btn.p[data-k="wonderligue"] { --lc: var(--wipe-wonderligue); }
+#nav .comps > a[data-k][aria-current], .flt .btn.p[data-k] { background: var(--lc, var(--color-blue)); border-color: var(--lc, var(--color-blue)); color: var(--color-accent-ink); }
+.flt .btn.p:not([data-k=""]) { background: var(--lc, var(--color-blue)); }
+.flt .btn.p:hover { background: color-mix(in oklab, var(--lc, var(--color-blue)) 80%, var(--color-band)); color: var(--color-accent-ink); }
