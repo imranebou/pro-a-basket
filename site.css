@@ -252,3 +252,9 @@ body > header.e2 img { width: auto; height: 120px; max-width: 100%; background: 
 #nav details.lig div a { display: flex; align-items: center; gap: var(--space-sm); }
 #nav details.lig div img { height: 28px; width: 40px; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-2xs); }
 #nav details.lig div b { display: grid; place-items: center; height: 28px; width: 40px; flex: none; background: var(--color-tile); color: var(--color-accent); border-radius: var(--radius-card); font-size: var(--text-sm); }
+
+/* onglets des compétitions */
+#nav .comps { flex-basis: 100%; display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+#nav .comps a { font: var(--display-weight) var(--text-md)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+#nav .comps a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+#nav .comps a:not([aria-current]):hover { border-color: var(--color-accent-deep); }

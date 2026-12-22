@@ -15,9 +15,10 @@ window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZ
     P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"], ["joueurs", "Joueurs"], ["equipes", "Équipes"]].map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]);
     M = []; here = `ligue.html?l=${k}&p=${p}`;
   }
+  const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : "elite";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<a class="mark" href="ligue.html?l=elite2" aria-label="Betclic Élite, voir l’Élite 2" title="Voir l’Élite 2"><img src="logos/ligue.svg" alt="Betclic Élite"></a><details class="lig"><summary aria-label="Choisir la ligue"></summary><div><a href="index.html"><img src="logos/ligue.svg" alt="">Betclic Élite</a><a href="ligue.html?l=elite2"><img src="logos/elite2.svg" alt="">Élite 2</a><a href="ligue.html?l=nm1"><b>NM1</b>Nationale 1</a><a href="ligue.html?l=wonderligue"><b>W</b>Wonderligue</a></div></details>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
+  nav.innerHTML = `<div class="comps">${[["elite", "index.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${t}</a>`).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { nav.querySelectorAll("details").forEach(x => { if (!x.contains(e.target)) x.open = false; }); });
   d.body.prepend(nav);
   const lab = () => d.getElementById("tg").textContent = root.classList.contains("dark") ? "Mode clair" : "Mode sombre";
