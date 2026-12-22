@@ -405,3 +405,25 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 a:hover { text-decoration-color: var(--color-ink); }
 .sb:hover, .sb:focus-visible, #nav .comps > a:not([aria-current]):hover { border-color: var(--color-ink); }
 #nav a:not(.mark):hover, #nav summary:hover { border-bottom-color: var(--color-ink); }
+
+/* page d'accueil : à la une, meilleurs marqueurs en grand, cartes à la couleur de leur ligue */
+[data-k="elite"] { --lc: var(--wipe-elite); } [data-k="elite2"] { --lc: var(--wipe-elite2); } [data-k="nm1"] { --lc: var(--wipe-nm1); } [data-k="wonderligue"] { --lc: var(--wipe-wonderligue); }
+.jr .sb[data-k] { border-top: 4px solid var(--lc, var(--color-blue)); }
+.jr .une { display: grid; gap: var(--space-md); padding: var(--space-xl) var(--space-lg); border-radius: var(--radius-card); text-decoration: none; color: var(--color-accent-ink); background: linear-gradient(115deg, var(--lc, var(--color-blue)) 55%, color-mix(in oklab, var(--lc, var(--color-blue)) 55%, var(--color-band)) 55%); margin-bottom: var(--space-xl); }
+.jr .une .u-t small { display: block; font-size: var(--text-md); opacity: .85; } .jr .une .u-t strong { font: var(--display-weight) var(--text-2xl)/1 var(--font-display); text-transform: uppercase; }
+.jr .une .u-m { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-md); }
+.jr .une .u-m span { display: grid; justify-items: center; gap: var(--space-sm); text-align: center; }
+.jr .une .u-m img { height: clamp(80px, 16vw, 170px); width: auto; max-width: 100%; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-sm); }
+.jr .une .u-m b { font: var(--display-weight) var(--text-xl)/1.05 var(--font-display); text-transform: uppercase; overflow-wrap: break-word; min-width: 0; }
+.jr .une .u-m i { font: var(--display-weight) var(--text-display-s)/1 var(--font-display); font-style: normal; }
+.jr .une p { margin: 0; font-size: var(--text-md); opacity: .9; }
+.jr .stars { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-md); }
+.jr .star { position: relative; display: block; min-height: 17rem; overflow: hidden; border-radius: var(--radius-card); background: linear-gradient(160deg, var(--lc, var(--color-blue)), color-mix(in oklab, var(--lc, var(--color-blue)) 50%, var(--color-band))); color: var(--color-accent-ink); text-decoration: none; }
+.jr .star img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 75%; object-fit: cover; object-position: top; transition: transform var(--dur-short) var(--ease-out); transform-origin: center bottom; }
+.jr .star:hover img { transform: scale(1.06); }
+.jr .star div { position: relative; padding: var(--space-md); display: grid; gap: var(--space-2xs); max-width: 70%; align-content: start; }
+.jr .star small { opacity: .85; } .jr .star b { font: var(--display-weight) var(--text-xl)/1.05 var(--font-display); text-transform: uppercase; } .jr .star span { opacity: .85; }
+.jr .star strong { font: var(--display-weight) var(--text-display-s)/1 var(--font-display); margin-top: var(--space-sm); } .jr .star strong small { font-size: var(--text-md); }
+.jr .star:hover { color: var(--color-accent-ink); }
+@media (max-width: 640px) { .jr .une { padding: var(--space-lg) var(--space-md); } }
+.jr .star div { max-width: 62%; } .jr .star strong { font-size: var(--text-2xl); }
