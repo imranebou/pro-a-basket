@@ -41,12 +41,25 @@ def matchs(base):
 def logos(base):
     return {html.unescape(a): u for u, a in re.findall(r'src="(https://www.proballers.com/media/team/\d+\.svg)" alt="([^"]*)"', get(base + "/calendrier"))}
 
+def photo_ok(u):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}, method="HEAD"), timeout=20)
+        return r.headers.get("content-type", "").startswith("image/png")
+    except Exception:
+        return False
+
 def joueurs(base):
+    from concurrent.futures import ThreadPoolExecutor
     h = get(base + "/joueurs")
     out = []
     for tr in re.findall(r"<tr>(.*?)</tr>", h, re.S):
         td = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip() for x in re.findall(r"<td.*?</td>", tr, re.S)]
-        if len(td) >= 5: out.append(td[:5])
+        pid = re.search(r"/joueu[rs]e?/(\d+)-", tr)
+        if len(td) >= 5: out.append(td[:5] + [None, None, None, "https://www.proballers.com/media/cache/headshot_300/player/headshot/%s.png" % pid.group(1) if pid else None])
+    with ThreadPoolExecutor(12) as ex:
+        ok = list(ex.map(lambda j: j[8] and photo_ok(j[8]), out))
+    for j, o in zip(out, ok):
+        if not o: j[8] = None
     return out
 
 def leaders(base):
@@ -83,11 +96,15 @@ def elite2():
     joueurs = []
     for tid in tids:
         for _ in range(3):  # la page se charge parfois trop lentement : on réessaie
-            _, r = rendu(f"https://lnb.fr/fr/teams/details?tid={tid}&did=2&yid=2026&cid=318&tab=roster")
+            rh, r = rendu(f"https://lnb.fr/fr/teams/details?tid={tid}&did=2&yid=2026&cid=318&tab=roster")
             if "Taille - " in r: break
+        cartes = {}
+        for ch in rh.split("bg-primary group relative")[1:]:
+            ph = re.search(r"PlayerRole%2F(\d+)%2Fphoto", ch); nm = re.search(r"uppercase[^>]*>([^<]+)</h3>", ch)
+            if ph and nm: cartes[html.unescape(nm.group(1)).strip()] = "https://assets.altrstat.xyz/images/Basketball/PlayerRole/%s/photo/md.png" % ph.group(1)
         club = r.split("Recherches récentes | Accueil | ")[-1].split(" | ")[0] if "Recherches récentes" in r else tid
         for n, nom, pos, tl, age, ppm, rpm, pd in re.findall(r"(\d+) \| ([^|]+?) \| ([\d/ ]+ - [^|]+?) \| Taille - (\d*) \| Âge - (\d*) \| PPM \| ([\d.]+) \| RPM \| ([\d.]+) \| PdPM \| ([\d.]+)", r):
-            joueurs.append([nom.strip(), "", f"{tl} cm" if tl else "", club, pos.split(" - ")[-1], float(ppm), float(rpm), float(pd)])
+            joueurs.append([nom.strip(), "", f"{tl} cm" if tl else "", club, pos.split(" - ")[-1], float(ppm), float(rpm), float(pd), cartes.get(nom.strip())])
     logos_e2 = {html.unescape(a): "https://assets.altrstat.xyz/images/Basketball/Team/%s/logoBlack/sm.png" % i for a, i in re.findall(r'alt="([^"]+)"[^>]*?Team%2F(\d+)%2F', h0)}
     return {"nom": "Élite 2", "source": "https://lnb.fr", "classement": {"Classement": cl}, "matchs": ms, "joueurs": joueurs, "logos": logos_e2,
             "leaders": {}}

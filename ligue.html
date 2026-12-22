@@ -25,14 +25,14 @@
 </section>
 
 <section class="sheet" data-p="classement"><h2>Classement</h2><div id="tb"></div></section>
-<section class="sheet" data-p="calendrier"><h2>Résultats</h2><ul id="re"></ul><h2>Prochains matchs</h2><ul id="pr"></ul></section>
+<section class="sheet" data-p="calendrier"><h2>Résultats</h2><div id="re"></div><h2>Prochains matchs</h2><div id="pr"></div></section>
 <section class="sheet" data-p="joueurs"><h2>Joueurs</h2>
   <p><input id="q" type="search" placeholder="Chercher un joueur ou un club" aria-label="Chercher un joueur ou un club"></p>
   <table id="jo"></table></section>
 
 <section class="sheet" data-p="club"><h2 id="cn">Club</h2><div class="figs" id="cf"></div>
   <h2>Effectif</h2><table id="cj"></table>
-  <h2>Matchs</h2><ul id="cm"></ul></section>
+  <h2>Matchs</h2><div class="sbs" id="cm"></div></section>
 
 <section class="sheet"><p><small id="src"></small></p><p><a class="btn p" href="index.html">Toutes les compétitions</a></p></section>
 
@@ -56,16 +56,18 @@
 
   // chiffres de la ligue, calculés depuis les matchs joués
   const pts = jou.reduce((s, m) => s + m[4] + m[5], 0);
-  $("figs").innerHTML = [[rows.length, "clubs"], [jou.length, "matchs joués"], [jou.length ? (pts / (2 * jou.length)).toFixed(1).replace(".", ",") : "0", "points par équipe et par match"], [l.joueurs.length, "joueurs suivis"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+  const mj = Math.round(rows.reduce((s, r) => s + r[3], 0) / 2);
+  $("figs").innerHTML = [[rows.length, "clubs"], [mj, "matchs joués"], e2 ? [Math.max(...rows.map(r => r[3])), "journées jouées"] : [jou.length ? (pts / (2 * jou.length)).toFixed(1).replace(".", ",") : "0", "points par équipe et par match"], [l.joueurs.length, "joueurs suivis"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
 
   // clubs (ordre du classement)
   $("cl").innerHTML = Object.entries(l.classement).map(([p, rs]) => rs.map(r => `<a class="club" href="${club(r[1])}">${logo(r[1])}<span class="rk">${r[0]}</span><b>${esc(r[1])}</b><span>${Object.keys(l.classement).length > 1 ? poule(p) : l.nom}</span><em>${r[4]}V ${r[5]}D</em></a>`).join("")).join("");
 
   // meilleurs marqueurs
   const ld = l.leaders.points || l.joueurs.filter(j => j[5] > 0).sort((a, b) => b[5] - a[5]).slice(0, 10).map(j => [j[0] + "|" + j[3], j[5]]);
-  const club_de = Object.fromEntries(l.joueurs.map(j => [j[0], j[3]]));
+  const par = Object.fromEntries(l.joueurs.map(j => [j[0].toLowerCase(), j])), club_de = Object.fromEntries(l.joueurs.map(j => [j[0], j[3]]));
+  const pj = j => j && j[8] ? `<img class="pj" src="${esc(j[8])}" alt="" loading="lazy" onerror="this.remove()">` : "";
   $("sc").innerHTML = ld.slice(0, 5).map(([n, v]) => { const [nm, cb] = n.split("|"); const nom = nm.trim(), c = cb || club_de[nom] || "";
-    return `<a href="${url("joueurs", "&q=" + encodeURIComponent(nom))}"><div class="ph"><div class="ini">${esc(nom.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div></div><b>${esc(nom)}</b><span class="pts">${v}</span><small>points par match, ${esc(c)}</small></a>`; }).join("");
+    return `<a href="${url("joueurs", "&q=" + encodeURIComponent(nom))}"><div class="ph">${par[nom.toLowerCase()] && par[nom.toLowerCase()][8] ? `<img class="pp" src="${esc(par[nom.toLowerCase()][8])}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ini>${esc(nom.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>'">` : `<div class="ini">${esc(nom.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>`}</div><b>${esc(nom)}</b><span class="pts">${v}</span><small>points par match, ${esc(c)}</small></a>`; }).join("");
 
   // prochains matchs
   $("nx").innerHTML = av.slice(0, 3).map(m => `<a href="${club(m[3])}"><span class="t">${dt(m[0])} ${m[1]}</span><b>${esc(m[3])} – ${esc(m[6])}</b><small>${esc(m[2])}</small></a>`).join("") || "<p>Aucun match à venir</p>";
@@ -74,14 +76,17 @@
   $("tb").innerHTML = Object.entries(l.classement).map(([p, rs]) => `${p === "Classement" ? "" : `<h3>${esc(poule(p))}</h3>`}<table><tr><th>#</th><th>Équipe</th>${rs[0][2] === null ? "" : "<th>Pts</th>"}<th>MJ</th><th>V</th><th>D</th><th>Diff</th></tr>` +
     rs.map(r => `<tr><td>${r[0]}</td><td><a href="${club(r[1])}">${esc(r[1])}</a></td>${r[2] === null ? "" : `<td>${r[2]}</td>`}<td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("") + "</table>").join("");
 
-  // calendrier
-  const li = m => `<li><a href="${club(m[3])}"><b>${esc(m[3])}</b> ${m[4] === null ? "contre" : m[4] + " - " + m[5]} <b>${esc(m[6])}</b> <small>${dt(m[0])} ${m[4] === null ? m[1] + ", " : ""}${esc(m[2])}</small></a></li>`;
-  $("re").innerHTML = jou.slice().reverse().slice(0, 20).map(li).join("") || "<li>Aucun résultat</li>";
-  $("pr").innerHTML = av.slice(0, 20).map(li).join("") || "<li>Aucun match à venir</li>";
+  // calendrier : cartes de score
+  const sb = m => { const ok = m[4] !== null, h = ok && m[4] > m[5], a = ok && m[5] > m[4];
+    return `<a class="sb" href="${club(m[3])}"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small>` +
+      `<span class="t${h ? " win" : ""}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${a ? " win" : ""}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
+  const li = sb;
+  $("re").outerHTML = `<div class="sbs" id="re">${jou.slice().reverse().slice(0, 24).map(sb).join("") || "<p>Aucun résultat</p>"}</div>`;
+  $("pr").outerHTML = `<div class="sbs" id="pr">${av.slice(0, 24).map(sb).join("") || "<p>Aucun match à venir</p>"}</div>`;
 
   // joueurs
-  $("jo").innerHTML = `<tr><th>Nom</th><th>Club</th><th>Taille</th><th>${e2 ? "Poste" : "Nationalité"}</th>${e2 ? "<th>Pts</th><th>Reb</th><th>Pd</th>" : "<th>Naissance</th>"}</tr>` +
-    l.joueurs.map(j => `<tr><td>${esc(j[0])}</td><td><a href="${club(j[3])}">${esc(j[3])}</a></td><td>${esc(j[2])}</td><td>${esc(j[4])}</td>${e2 ? `<td>${j[5]}</td><td>${j[6]}</td><td>${j[7]}</td>` : `<td>${esc(j[1])}</td>`}</tr>`).join("");
+  $("jo").innerHTML = `<tr><th></th><th>Nom</th><th>Club</th><th>Taille</th><th>${e2 ? "Poste" : "Nationalité"}</th>${e2 ? "<th>Pts</th><th>Reb</th><th>Pd</th>" : "<th>Naissance</th>"}</tr>` +
+    l.joueurs.map(j => `<tr><td>${pj(j)}</td><td>${esc(j[0])}</td><td><a href="${club(j[3])}">${esc(j[3])}</a></td><td>${esc(j[2])}</td><td>${esc(j[4])}</td>${e2 ? `<td>${j[5]}</td><td>${j[6]}</td><td>${j[7]}</td>` : `<td>${esc(j[1])}</td>`}</tr>`).join("");
   $("q").oninput = () => { const v = $("q").value.toLowerCase(); [...$("jo").rows].slice(1).forEach(r => r.hidden = v.length > 1 && !r.textContent.toLowerCase().includes(v)); };
   $("q").value = qs.get("q") || ""; $("q").oninput();
 
@@ -91,8 +96,8 @@
     document.title = c + ", " + l.nom; $("cn").innerHTML = (l.logos[c] ? `<img class="lgl" src="${esc(l.logos[c])}" alt="">` : "") + esc(c);
     $("cf").innerHTML = [[b[0] || "-", "au classement"], [b[4] + "-" + b[5], "victoires-défaites"], [b[6] > 0 ? "+" + b[6] : b[6], "différence de points"], [l.joueurs.filter(j => j[3] === c).length, "joueurs"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
     const eff = l.joueurs.filter(j => j[3] === c);
-    $("cj").innerHTML = `<tr><th>Nom</th><th>Taille</th><th>${e2 ? "Poste" : "Nationalité"}</th>${e2 ? "<th>Pts</th><th>Reb</th><th>Pd</th>" : "<th>Naissance</th>"}</tr>` + eff.map(j => `<tr><td>${esc(j[0])}</td><td>${esc(j[2])}</td><td>${esc(j[4])}</td>${e2 ? `<td>${j[5]}</td><td>${j[6]}</td><td>${j[7]}</td>` : `<td>${esc(j[1])}</td>`}</tr>`).join("");
-    $("cm").innerHTML = l.matchs.filter(m => m[3] === c || m[6] === c).map(li).join("") || "<li>Aucun match</li>";
+    $("cj").innerHTML = `<tr><th></th><th>Nom</th><th>Taille</th><th>${e2 ? "Poste" : "Nationalité"}</th>${e2 ? "<th>Pts</th><th>Reb</th><th>Pd</th>" : "<th>Naissance</th>"}</tr>` + eff.map(j => `<tr><td>${pj(j)}</td><td>${esc(j[0])}</td><td>${esc(j[2])}</td><td>${esc(j[4])}</td>${e2 ? `<td>${j[5]}</td><td>${j[6]}</td><td>${j[7]}</td>` : `<td>${esc(j[1])}</td>`}</tr>`).join("");
+    $("cm").innerHTML = l.matchs.filter(m => m[3] === c || m[6] === c).map(sb).join("") || "<p>Aucun match</p>";
   }
   document.querySelectorAll("section[data-p]").forEach(x => x.hidden = !x.dataset.p.split(" ").includes(pg));
   $("src").textContent = "Données : " + l.source.replace("https://", "") + ", mises à jour le " + LIGUES._maj + (e2 ? ". Pour l'Élite 2, le calendrier couvre seulement les journées en cours." : ".");
