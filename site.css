@@ -431,3 +431,6 @@ a:hover { text-decoration-color: var(--color-ink); }
 .jr .une .u-m img { height: clamp(56px, 9vw, 96px); }
 .jr .une .u-m b { font-size: var(--text-lg); }
 .jr .une .u-t strong { font-size: var(--text-xl); }
+/* retour à l'accueil : rideau blanc */
+#wipe[data-l=""] { background: var(--color-white, oklch(100% 0 0)); border-right-color: var(--color-rule-2); }
+#wipe[data-l=""] b { color: var(--color-band); }
