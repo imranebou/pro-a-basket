@@ -67,7 +67,7 @@
     $("auj-t").textContent = !jour ? "Aucun match à venir" : jour === auj ? "Aujourd’hui" : "Prochains matchs, " + dt(jour);
     $("auj-l").innerHTML = jour ? F.filter(m => m[0] === jour).sort(tri).map(carte).join("") : "";
     // cette semaine : les 7 jours suivants
-    const lim = new Date(+n + 7 * 864e5), l7 = lim.getFullYear() + "-" + pad(lim.getMonth() + 1) + "-" + pad(lim.getDate()), sem = F.filter(m => m[4] === null && m[0] > (jour || auj) && m[0] <= l7).sort(tri);
+    const lim = new Date(+n + 7 * 864e5), l7 = lim.getFullYear() + "-" + pad(lim.getMonth() + 1) + "-" + pad(lim.getDate()), sem = F.filter(m => m[4] === null && m[0] > (jour || auj) && m[0] <= l7 && !fm.includes(m)).sort(tri);
     $("sem-l").innerHTML = sem.slice(0, 16).map(m => ligne(m).replace("</b>", `</b> <small>${dt(m[0]).slice(0, 5)} ${m[1]}</small>`)).join("") + (sem.length > 16 ? `<li><small>et ${sem.length - 16} autres matchs</small></li>` : ""); $("sem").hidden = !sem.length;
     // derbys : bandeau créé pour chacun
     const D = DERBYS(), dl = D.liste.filter(({ m }) => !filtre || m[2] === filtre);

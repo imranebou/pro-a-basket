@@ -130,14 +130,22 @@ def elite2():
     for j, a, mid, b, d, mo, y, hr in re.findall(r"J(\d+) \| ([^|\d][^|]*?) \| ((?:\d+ \| - \| \d+)|\d\d:\d\d) \| ([^|\d][^|]*?) \| (\d+) (\w{3}) (\d{4}) \| (\d\d:\d\d)", c):
         sc = re.fullmatch(r"(\d+) \| - \| (\d+)", mid)
         ms.append([f"{y}-{MOIS[mo]:02d}-{int(d):02d}", hr, f"Journée {j}", a.strip(), int(sc.group(1)) if sc else None, int(sc.group(2)) if sc else None, b.strip()])
+    dif = {}
     for tid in tids:  # le calendrier général n'affiche que quelques journées : on complète avec la page calendrier de chaque équipe
         for _ in range(3):
-            _, c = rendu(f"https://lnb.fr/fr/teams/details?tid={tid}&did=2&yid=2026&cid=318&tab=calendar")
+            ch, c = rendu(f"https://lnb.fr/fr/teams/details?tid={tid}&did=2&yid=2026&cid=318&tab=calendar")
             if "J1 |" in c: break
+        # « Diffusé sur : » : un bloc par jour, avec les liens des diffuseurs (LNB TV, DAZN, BFM…)
+        for sec in re.split(r'<section id="\d{4}-\d\d-\d\d"', ch)[1:]:
+            ls = re.findall(r'href="(https://[^"]+)"[^>]*><img alt="Broadcaster Logo"', sec.split("Diffusé sur")[-1]) if "Diffusé sur" in sec else []
+            tx = re.sub(r"<[^>]+>", " | ", sec)
+            for a, b in re.findall(r"J\d+ \| ([^|\d][^|]*?) \| (?:(?:\d+ \| - \| \d+)|\d\d:\d\d) \| ([^|\d][^|]*?) \|", re.sub(r"\s*\|[\s|]*", " | ", html.unescape(tx))):
+                if ls: dif[(a.strip(), b.strip())] = " ".join(dict.fromkeys(ls))
         for j, a, mid, b, d, mo, y, hr in re.findall(r"J(\d+) \| ([^|\d][^|]*?) \| ((?:\d+ \| - \| \d+)|\d\d:\d\d) \| ([^|\d][^|]*?) \| (\d+) (\w{3}) (\d{4}) \| (\d\d:\d\d)", c):
             sc = re.fullmatch(r"(\d+) \| - \| (\d+)", mid)
             ms.append([f"{y}-{MOIS[mo]:02d}-{int(d):02d}", hr, f"Journée {j}", a.strip(), int(sc.group(1)) if sc else None, int(sc.group(2)) if sc else None, b.strip()])
     ms = list({(m[2], m[3], m[6]): m for m in ms}.values())  # un match par journée et par affiche
+    for m in ms: m += [" ".join(dif.get((m[3], m[6]), "") .split()), ""]  # m[7] : diffuseurs (liens), m[8] : vide
     joueurs = []; clubs_e2 = {}
     for tid in tids:
         for _ in range(3):  # la page se charge parfois trop lentement : on réessaie
@@ -175,7 +183,7 @@ if __name__ == "__main__":
     import os, subprocess  # portrait en grand format du meilleur marqueur de chaque ligue (articles de l'accueil)
     os.makedirs("photos_hd", exist_ok=True)
     for k, r in res.items():
-        js = sorted([j for j in r["joueurs"] if (j[9] if len(j) > 9 and j[9] else 99) >= 5 and j[8]], key=lambda j: -j[5])
+        js = sorted([j for j in r["joueurs"] if (j[9] if len(j) > 9 and j[9] else 99) >= 5 and j[8]], key=lambda j: -(j[5] or 0))
         if js and ORIG.get(js[0][8], "").startswith("http"):
             f = "photos_hd/%s.png" % k
             try:

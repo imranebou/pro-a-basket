@@ -24,7 +24,7 @@
     document.title = a + " – " + b + ", Pro A"; $("t").textContent = a + " – " + b;
     const ms = l.matchs.slice().sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])), logo = c => l.logos[c] ? `<img src="${esc(l.logos[c])}" alt="">` : "<span></span>";
     const rows = Object.values(l.classement).flat(), rg = c => { const r = rows.find(x => x[1] === c); return r ? r : null; };
-    const dif = (m, ok) => m[7] || m[8] ? `<span class="dif">${m[7] ? `<a href="${esc(m[7])}" target="_blank" rel="noopener">${YT} ${ok ? "Revoir" : "Regarder"} sur YouTube</a>` : ""}${m[8] ? `<a href="${esc(m[8])}" target="_blank" rel="noopener">Statistiques en direct</a>` : ""}</span>` : "";
+    const dif = DIF;
     const sb = m => { const ok = m[4] !== null, u = `duel.html?l=${k}&a=${encodeURIComponent(m[3])}&b=${encodeURIComponent(m[6])}`; return `<div class="sb"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small><a class="t${ok && m[4] > m[5] ? " win" : ""}" href="${u}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></a><a class="t${ok && m[5] > m[4] ? " win" : ""}" href="${u}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></a>${dif(m, ok)}</div>`; };
     $("eq").innerHTML = [a, b].map(c => { const r = rg(c); return `<div><b>${r ? r[0] + "e" : "—"}</b><span><a href="ligue.html?l=${k}&p=club&c=${encodeURIComponent(c)}">${esc(c)}</a>${r ? `, ${r[4]} V ${r[5]} D` : ""}<br>${FORME(ms, c) || ""}</span></div>`; }).join("");
     const fa = ms.filter(m => (m[3] === a && m[6] === b) || (m[3] === b && m[6] === a)); $("fa").innerHTML = fa.map(sb).join("") || "<p>Aucune rencontre dans les données.</p>";
