@@ -38,6 +38,9 @@ def matchs(base):
                     html.unescape(eq[0]), int(sc[0]) if len(sc) == 2 else None, int(sc[1]) if len(sc) == 2 else None, html.unescape(eq[1])])
     return out
 
+def logos(base):
+    return {html.unescape(a): u for u, a in re.findall(r'src="(https://www.proballers.com/media/team/\d+\.svg)" alt="([^"]*)"', get(base + "/calendrier"))}
+
 def joueurs(base):
     h = get(base + "/joueurs")
     out = []
@@ -68,7 +71,7 @@ def rendu(u):
     return h, " | ".join(x.strip() for x in t.split("\n") if x.strip())
 
 def elite2():
-    h, t = rendu(E2 % "standings/elite2")
+    h0, t = rendu(E2 % "standings/elite2"); h = h0
     cl = [[int(a), b.strip(), None, int(c), int(d), int(e), int(g)] for a, b, c, d, e, g in
           re.findall(r"(?:^| \| )(\d+) \| ([^|]+?) \| (\d+) \| (\d+) - (\d+) \| \d+% \| \d+ - \d+ \| (-?\d+) \|", t)]
     tids = list(dict.fromkeys(re.findall(r'teams/details\?tid=([a-z0-9-]+)', h)))
@@ -85,14 +88,15 @@ def elite2():
         club = r.split("Recherches récentes | Accueil | ")[-1].split(" | ")[0] if "Recherches récentes" in r else tid
         for n, nom, pos, tl, age, ppm, rpm, pd in re.findall(r"(\d+) \| ([^|]+?) \| ([\d/ ]+ - [^|]+?) \| Taille - (\d*) \| Âge - (\d*) \| PPM \| ([\d.]+) \| RPM \| ([\d.]+) \| PdPM \| ([\d.]+)", r):
             joueurs.append([nom.strip(), "", f"{tl} cm" if tl else "", club, pos.split(" - ")[-1], float(ppm), float(rpm), float(pd)])
-    return {"nom": "Élite 2", "source": "https://lnb.fr", "classement": {"Classement": cl}, "matchs": ms, "joueurs": joueurs,
+    logos_e2 = {html.unescape(a): "https://assets.altrstat.xyz/images/Basketball/Team/%s/logoBlack/sm.png" % i for a, i in re.findall(r'alt="([^"]+)"[^>]*?Team%2F(\d+)%2F', h0)}
+    return {"nom": "Élite 2", "source": "https://lnb.fr", "classement": {"Classement": cl}, "matchs": ms, "joueurs": joueurs, "logos": logos_e2,
             "leaders": {}}
 
 if __name__ == "__main__":
     from datetime import date
     res = {}
     for k, (nom, base) in SITES.items():
-        res[k] = {"nom": nom, "source": base.split("/saison")[0], "classement": classement(base), "matchs": matchs(base), "joueurs": joueurs(base), "leaders": leaders(base)}
+        res[k] = {"nom": nom, "source": base.split("/saison")[0], "classement": classement(base), "matchs": matchs(base), "joueurs": joueurs(base), "logos": logos(base), "leaders": leaders(base)}
         r = res[k]
         print(k, {c: len(v) for c, v in r["classement"].items()}, len(r["matchs"]), "matchs", len(r["joueurs"]), "joueurs", {c: len(v) for c, v in r["leaders"].items()})
     res["elite2"] = elite2(); r = res["elite2"]; print("elite2", len(r["classement"]["Classement"]), "équipes", len(r["matchs"]), "matchs", len(r["joueurs"]), "joueurs")

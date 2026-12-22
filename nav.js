@@ -14,7 +14,7 @@ window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZ
   if (here === "index.html") { here = ""; P = []; M = []; } // accueil du site : pas d'onglets de section
   if (here === "ligue.html") { // page d'une autre ligue : ses propres onglets
     const k = new URLSearchParams(location.search).get("l") || "nm1", p = new URLSearchParams(location.search).get("p") || "accueil";
-    P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"], ["joueurs", "Joueurs"], ["equipes", "Équipes"]].map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]);
+    P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"], ["joueurs", "Joueurs"], ["equipes", "Clubs"]].map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]);
     M = []; here = `ligue.html?l=${k}&p=${p}`;
   }
   const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : here === "" ? "" : "elite";
