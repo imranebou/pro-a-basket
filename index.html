@@ -4,39 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pro A, le basket français</title>
-<meta name="description" content="Betclic Élite, Élite 2, NM1 et Wonderligue : classements, matchs et joueurs.">
+<meta name="description" content="Betclic Élite, Élite 2, NM1 et Wonderligue : les résultats, les classements et les matchs du jour.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main class="tuiles">
-  <ul id="comp"></ul>
+<main class="jr">
+  <p class="dateline" id="dl"></p>
+  <div class="cols">
+    <div class="col">
+      <article id="une" hidden><small id="une-l"></small><h2 id="une-t"></h2><p id="une-p"></p></article>
+      <section><h3>Derniers résultats</h3><ul id="res"></ul></section>
+    </div>
+    <div class="col">
+      <section><h3 id="auj-t"></h3><ul id="auj-l"></ul></section>
+    </div>
+    <div class="col">
+      <section><h3>En tête des classements</h3><ul id="tete"></ul></section>
+      <section><h3>Meilleurs marqueurs</h3><ul id="marq"></ul></section>
+    </div>
+  </div>
 </main>
-<main id="auj" hidden><h2 id="auj-t"></h2><div class="sbs" id="auj-l"></div></main>
 <script src="data.js"></script>
+<script src="stats.js"></script>
 <script src="ligues.js"></script>
-
-
 <script src="nav.js"></script>
 <script>
-  const C = [["elite.html", "Betclic Élite", LOGO_LIGUE.elite], ["ligue.html?l=elite2", "Élite 2", LOGO_LIGUE.elite2], ["ligue.html?l=nm1", "NM1", LOGO_LIGUE.nm1], ["ligue.html?l=wonderligue", "Wonderligue", LOGO_LIGUE.wonderligue]];
-  comp.innerHTML = C.map(([u, n, g]) => `<li><a href="${u}">${g ? `<img src="${g}" alt="">` : ""}<b>${n}</b></a></li>`).join("");
+(() => {
+  const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, "0"), num = x => parseFloat(String(x).replace(",", ".")) || 0;
+  const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()), dt = s => s.split("-").reverse().join("/");
+  const dj = n.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); $("dl").textContent = dj[0].toUpperCase() + dj.slice(1);
 
-  // matchs du jour, toutes ligues (à défaut, la prochaine journée de matchs)
-  const J = [], pad = n => String(n).padStart(2, "0"), n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+  // tous les matchs, toutes ligues : [date, heure, ligue, domicile, score dom., score ext., extérieur, lien]
   const iso = d => { const m = /(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(FR(d)); return m ? [m[3] + "-" + m[2] + "-" + m[1], m[4] || ""] : null; };
-  const bl = t => typeof LOGOS !== "undefined" && LOGOS[t] ? "logos/" + LOGOS[t] : "";
-  MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, as, bs, b, "match.html?m=" + encodeURIComponent(a + "|" + b), bl(a), bl(b)]); });
-  A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, null, null, b, "match.html?m=" + encodeURIComponent(a + "|" + b), bl(a), bl(b)]); });
-  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => J.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier", l.logos[m[3]] || "", l.logos[m[6]] || ""])));
+  const mu = (a, b) => "match.html?m=" + encodeURIComponent(a + "|" + b), J = [];
+  MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, as, bs, b, mu(a, b)]); });
+  A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, null, null, b, mu(a, b)]); });
+  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => J.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier"])));
+  const faits = J.filter(m => m[4] !== null && m[0] <= auj).sort((x, y) => (y[0] + y[1]).localeCompare(x[0] + x[1]));
+  const ligne = m => `<li><a href="${m[7]}"><b>${e(m[2])}</b> ${m[4] !== null ? `${e(m[3])} <em>${m[4]}-${m[5]}</em> ${e(m[6])}` : `${e(m[3])} contre ${e(m[6])}`}</a></li>`;
+
+  // à la une : le plus gros écart des sept derniers jours (à défaut, le dernier résultat)
+  const lim = new Date(+n - 7 * 864e5), l7 = lim.getFullYear() + "-" + pad(lim.getMonth() + 1) + "-" + pad(lim.getDate());
+  const rec = faits.filter(m => m[0] >= l7), une = (rec.length ? rec : faits.slice(0, 1)).sort((x, y) => Math.abs(y[4] - y[5]) - Math.abs(x[4] - x[5]))[0];
+  if (une) {
+    const g = une[4] > une[5], w = g ? une[3] : une[6], p = g ? une[6] : une[3], sw = Math.max(une[4], une[5]), sp = Math.min(une[4], une[5]);
+    $("une-l").innerHTML = `<b>${e(une[2])}</b>, ${dt(une[0])}`;
+    $("une-t").innerHTML = `<a href="${une[7]}">${e(w)} s’impose face à ${e(p)}</a>`;
+    $("une-p").textContent = sw === sp ? "" : `Victoire ${sw} à ${sp}, soit ${sw - sp} points d’écart.`;
+    $("une").hidden = false;
+  }
+  $("res").innerHTML = faits.filter(m => m !== une).slice(0, 10).map(m => ligne(m).replace("<a ", `<a title="${dt(m[0])}" `).replace("</b>", `</b> <small>${dt(m[0]).slice(0, 5)}</small>`)).join("");
+
+  // aujourd'hui, ou la prochaine journée de matchs
   const jour = J.some(m => m[0] === auj) ? auj : J.map(m => m[0]).filter(d => d > auj).sort()[0];
   if (jour) {
-    const e = x => x.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), im = u => `<img src="${e(u)}" alt="">`;
-    $ = id => document.getElementById(id);
-    $("auj-t").textContent = jour === auj ? "Aujourd’hui" : "Prochains matchs, " + jour.split("-").reverse().join("/");
-    $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(([, h, lg, a, as, bs, b, u, la, lb]) => { const ok = as !== null;
-      return `<a class="sb" href="${u}"><small>${ok ? "" : `<b class="hr">${h}</b>, `}<strong>${e(lg)}</strong></small><span class="t${ok && as > bs ? " win" : ""}">${la ? im(la) : "<span></span>"}<b>${e(a)}</b><i>${ok ? as : ""}</i></span><span class="t${ok && bs > as ? " win" : ""}">${lb ? im(lb) : "<span></span>"}<b>${e(b)}</b><i>${ok ? bs : ""}</i></span></a>`; }).join("");
-    $("auj").hidden = false;
+    $("auj-t").textContent = jour === auj ? "Aujourd’hui" : "Prochains matchs, " + dt(jour);
+    $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(m => ligne(m).replace("</b>", `</b> <small>${m[1]}</small>`)).join("");
   }
+
+  // en tête des classements
+  const tete = [], bilan = t => { let v = 0, d = 0; MATCHS.forEach(m => { if (m[2] === t) m[3] > m[4] ? v++ : d++; else if (m[5] === t) m[4] > m[3] ? v++ : d++; }); return v + "-" + d; };
+  const c1 = Object.keys(CLUBS).find(c => CLUBS[c].rank === 1);
+  if (c1) tete.push(["Betclic Élite", c1, bilan(c1), "equipe.html?team=" + encodeURIComponent(c1)]);
+  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && Object.entries(l.classement).forEach(([p, rs]) => { const r = rs[0]; tete.push([l.nom + (Object.keys(l.classement).length > 1 ? ", " + p.replace(/ (\w)$/, (_, c) => " " + c.toUpperCase()) : ""), r[1], r[4] + "-" + r[5], "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(r[1])]); }));
+  $("tete").innerHTML = tete.map(([lg, c, b, u]) => `<li><a href="${u}"><b>${e(lg)}</b> ${e(c)} <em>${b}</em></a></li>`).join("");
+
+  // meilleurs marqueurs (points par match)
+  const marq = [], bp = Object.entries(STATS).sort((x, y) => num(y[1].v[1]) - num(x[1].v[1]))[0];
+  if (bp) marq.push(["Betclic Élite", bp[1].n, bp[1].t, bp[1].v[1], "joueur.html?p=" + bp[0]]);
+  Object.entries(LIGUES).forEach(([k, l]) => { if (k[0] === "_") return; const js = l.joueurs.filter(j => (j[9] || 0) >= 5 || j[9] === undefined).sort((x, y) => y[5] - x[5]), j = js[0];
+    if (j) marq.push([l.nom, j[0], j[3], String(j[5]).replace(".", ","), "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0])]); });
+  $("marq").innerHTML = marq.map(([lg, nom, c, p, u]) => `<li><a href="${u}"><b>${e(lg)}</b> ${e(nom)} <small>${e(c)}</small> <em>${p} pts</em></a></li>`).join("");
+})();
 </script>
 </body>
 </html>
