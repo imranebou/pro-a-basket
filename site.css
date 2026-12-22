@@ -368,3 +368,7 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 .jr .art .im:has(svg.dby) { height: auto; background: none; }
 .art-p .im svg.dby { max-width: 40rem; }
 .jr .dbyc { max-width: 44rem; }
+.jr .cols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.jr .jour { grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm); }
+.jr .jour .sb { padding: var(--space-sm); gap: var(--space-2xs); } .jr .jour .sb .t { grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--space-xs); } .jr .jour .sb img { height: 22px; width: 22px; padding: 1px; }
+@media (max-width: 56rem) { .jr .cols { grid-template-columns: minmax(0, 1fr); } }

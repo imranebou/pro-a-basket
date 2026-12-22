@@ -10,17 +10,14 @@
 <body>
 <main class="jr">
   <p class="dateline" id="dl"></p>
+  <section class="arts-s"><h3 id="auj-t"></h3><div class="sbs jour" id="auj-l"></div></section>
   <section class="arts-s" id="dby" hidden><h3 id="dby-t"></h3><div class="dbys" id="dby-l"></div></section>
   <section class="arts-s" id="fav" hidden><h3>Pour vous</h3><div class="sbs fv" id="fav-l"></div></section>
   <section class="arts-s"><h3>Les articles</h3><div class="arts" id="arts"></div><p><a href="archives.html">Voir les résultats des jours précédents</a></p></section>
   <div class="cols">
     <div class="col">
-      <article id="une" hidden><small id="une-l"></small><h2 id="une-t"></h2><p id="une-p"></p></article>
       <section id="inf" hidden><h3>Infos du jour</h3><ul id="inf-l"></ul></section>
       <section><h3>Derniers résultats</h3><ul id="res"></ul></section>
-    </div>
-    <div class="col">
-      <section><h3 id="auj-t"></h3><div class="sbs" id="auj-l"></div></section>
     </div>
     <div class="col">
       <section><h3>En tête des classements</h3><ul id="tete"></ul></section>
@@ -36,7 +33,7 @@
 <script src="nav.js"></script>
 <script>
 (() => {
-  document.getElementById("arts").innerHTML = ARTICLES().filter(a => !a.id.startsWith("derby-")).slice(0, 6).map(CARTE).join("");
+  document.getElementById("arts").innerHTML = ARTICLES().filter(a => !/^(derby|marq|tete|suivre)-/.test(a.id)).slice(0, 6).map(CARTE).join("");
   const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, "0"), num = x => parseFloat(String(x).replace(",", ".")) || 0;
   const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()), dt = s => s.split("-").reverse().join("/");
@@ -46,16 +43,7 @@
   const faits = J.filter(m => m[4] !== null && m[0] <= auj).sort((x, y) => (y[0] + y[1]).localeCompare(x[0] + x[1]));
   const ligne = m => `<li><a href="${m[7]}"><b>${e(m[2])}</b> ${m[4] !== null ? `${e(m[3])} <em>${m[4]}-${m[5]}</em> ${e(m[6])}` : `${e(m[3])} contre ${e(m[6])}`}</a></li>`;
 
-  // à la une : le plus gros écart des sept derniers jours (à défaut, le dernier résultat)
-  const lim = new Date(+n - 7 * 864e5), l7 = lim.getFullYear() + "-" + pad(lim.getMonth() + 1) + "-" + pad(lim.getDate());
-  const rec = faits.filter(m => m[0] >= l7), une = (rec.length ? rec : faits.slice(0, 1)).sort((x, y) => Math.abs(y[4] - y[5]) - Math.abs(x[4] - x[5]))[0];
-  if (une) {
-    const g = une[4] > une[5], w = g ? une[3] : une[6], p = g ? une[6] : une[3], sw = Math.max(une[4], une[5]), sp = Math.min(une[4], une[5]);
-    $("une-l").innerHTML = `<b>${e(une[2])}</b>, ${dt(une[0])}`;
-    $("une-t").innerHTML = `<a href="${une[7]}">${e(w)} s’impose face à ${e(p)}</a>`;
-    $("une-p").textContent = sw === sp ? "" : `Victoire ${sw} à ${sp}, soit ${sw - sp} points d’écart.`;
-    $("une").hidden = false;
-  }
+  const une = null;
   $("res").innerHTML = faits.filter(m => m !== une).slice(0, 10).map(m => ligne(m).replace("<a ", `<a title="${dt(m[0])}" `).replace("</b>", `</b> <small>${dt(m[0]).slice(0, 5)}</small>`)).join("");
 
   // aujourd'hui, ou la prochaine journée de matchs
@@ -89,11 +77,9 @@
   const serie = (lg, c, avant) => { const mm = faits.filter(m => m[2] === lg && m[0] < avant && (m[3] === c || m[6] === c)); let s = 0, v = null;
     for (const m of mm) { const g = (m[3] === c) === (m[4] > m[5]); if (v === g) s++; else { v = g; s = 1; } } return [s, v]; };
   const inf = [];
-  J.filter(m => m[0] === jour).forEach(m => { const [, , lg, a, , , b, u] = m, ra = region(lg, a), rb = region(lg, b), pa = rang[lg + "|" + a], pb = rang[lg + "|" + b];
-    if (ra && ra === rb) inf.push([0, u, "Derby régional", `${a} contre ${b}`, RN[ra], lg]);
+  J.filter(m => m[0] === jour).forEach(m => { const [, , lg, a, , , b, u] = m, pa = rang[lg + "|" + a], pb = rang[lg + "|" + b];
     if (pa && pb && pa <= 4 && pb <= 4) inf.push([1, u, "Choc au sommet", `${a} (${pa}e) contre ${b} (${pb}e)`, "", lg]);
-    else if (pa === 1 || pb === 1) inf.push([2, u, "Le leader en jeu", `${pa === 1 ? a : b} contre ${pa === 1 ? b : a}`, "", lg]);
-    [a, b].forEach(c => { const [s, v] = serie(lg, c, jour); if (s >= 5) inf.push([3, u, v ? "Série de victoires" : "Série de défaites", `${c} reste sur ${s} ${v ? "victoires" : "défaites"} de suite`, "", lg]); }); });
+    else if (pa === 1 || pb === 1) inf.push([2, u, "Le leader en jeu", `${pa === 1 ? a : b} contre ${pa === 1 ? b : a}`, "", lg]); });
   if (inf.length) {
     $("inf-l").innerHTML = inf.sort((x, y) => x[0] - y[0]).slice(0, 10).map(([, u, t, x, r, lg]) => `<li><a href="${u}"><b>${t}</b> ${e(x)}${r ? ` <small>${r}</small>` : ""} <small>${e(lg)}</small></a></li>`).join(""); $("inf").hidden = false;
   }
