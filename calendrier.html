@@ -10,7 +10,7 @@
 <body>
 <header><h1>Calendrier</h1></header>
 <main>
-  <div class="bar"><select id="eq"><option value="">Toutes les équipes</option></select>
+  <div class="bar"><select id="eq"><option value="">Toutes les équipes</option></select><select id="jr"><option value="">Toutes les journées</option></select>
   <select id="ty"><option value="">Joués et à venir</option><option value="j">Joués</option><option value="v">À venir</option></select></div>
   <div id="out"></div>
   <p><small>Mis à jour le <span id="mj"></span>. Joués : lien vers le résumé vidéo. À venir : billetterie du club qui reçoit et diffuseur : DAZN diffuse tous les matchs, et un match par journée (le dimanche à 19h) passe aussi en clair sur La Chaîne L'Équipe. Règle appliquée aux horaires connus ; les dates “vers le…” n’ont pas encore de créneau.</small></p>
@@ -21,6 +21,7 @@
 const lg = t => `<img src="logos/${LOGOS[t]}" alt="" class="lgs">`;
 const $ = id => document.getElementById(id);
 $("mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
+[...new Set([...MATCHS, ...A_VENIR].map(x => x[0]))].sort((x, y) => x - y).forEach(j => $("jr").insertAdjacentHTML("beforeend", `<option value="${j}">Journée ${j}</option>`));
 Object.keys(CLUBS).sort().forEach(t => $("eq").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
 const p = new URLSearchParams(location.search); if (p.get("team")) $("eq").value = p.get("team"); if (p.get("ty")) $("ty").value = p.get("ty");
 function draw() {
@@ -30,9 +31,9 @@ function draw() {
   if (ty !== "v") MATCHS.forEach(([j, d, h, hs, as, a]) => { if (!ok(h, a)) return; const cl = t ? ((h === t) === (hs > as) ? "w" : "d") : "fin";
     (by[j] ||= []).push(`<li class="${cl}">${FR(d)}, <a href="${mk(h, a)}">${lg(h)}${h} <b>${hs} - ${as}</b> ${lg(a)}${a}</a><br><small><a href="${VIDEOS[h + "|" + a] ? "https://www.youtube.com/watch?v=" + VIDEOS[h + "|" + a] : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">${YT}Résumé vidéo</a> <a href="${mk(h, a)}">Fiche du match</a> ${MAPLINK(h)}</small></li>`); });
   if (ty !== "j") A_VENIR.forEach(([j, d, h, a]) => ok(h, a) && (by[j] ||= []).push(`<li class="up">${FR(d)}, <a href="${mk(h, a)}">${lg(h)}${h} – ${lg(a)}${a}</a><br><small><a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a></small> ${BC(d)} <small><a href="${mk(h, a)}">Fiche du match</a> ${MAPLINK(h)}</small></li>`));
-  $("out").innerHTML = Object.keys(by).sort((x, y) => ty === "v" ? x - y : y - x).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun match.</p>";
+  $("out").innerHTML = Object.keys(by).filter(j => !$("jr").value || j === $("jr").value).sort((x, y) => ty === "v" ? x - y : y - x).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun match.</p>";
 }
-$("eq").onchange = $("ty").onchange = draw; draw();
+$("jr").onchange = $("eq").onchange = $("ty").onchange = draw; draw();
 </script>
 </body>
 </html>

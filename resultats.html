@@ -10,7 +10,7 @@
 <body>
 <header><h1>Résultats</h1></header>
 <main>
-  <div class="bar"><select id="eq"><option value="">Toutes les équipes</option></select></div>
+  <div class="bar"><select id="eq"><option value="">Toutes les équipes</option></select><select id="jr"><option value="">Toutes les journées</option></select></div>
   <div id="out"></div>
 </main>
 <script src="data.js"></script>
@@ -21,15 +21,16 @@ const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bou
 const num = x => parseFloat(String(x).replace(",", ".")) || 0;
 const mk = (h, a) => "match.html?m=" + encodeURIComponent(h + "|" + a);
 const lg = t => `<img src="logos/${LOGOS[t]}" alt="" class="lgs">`;
+[...new Set(MATCHS.map(x => x[0]))].sort((x, y) => x - y).forEach(j => $("jr").insertAdjacentHTML("beforeend", `<option value="${j}">Journée ${j}</option>`));
 Object.keys(CLUBS).sort().forEach(t => $("eq").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
 const q = new URLSearchParams(location.search).get("team"); if (q) $("eq").value = q;
 function draw() {
   const t = $("eq").value, by = {}, im = x => `<img src="logos/${LOGOS[x]}" alt="">`;
   MATCHS.forEach(([j, d, h, hs, as, a]) => { if (t && h !== t && a !== t) return;
     (by[j] ||= []).push(`<div class="sb"><small>${FR(d)}</small><a class="t${hs > as ? " win" : ""}" href="${mk(h, a)}">${im(h)}<b>${h}</b><i>${hs}</i></a><a class="t${as > hs ? " win" : ""}" href="${mk(h, a)}">${im(a)}<b>${a}</b><i>${as}</i></a><small><a href="${VIDEOS[h + "|" + a] ? "https://www.youtube.com/watch?v=" + VIDEOS[h + "|" + a] : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">${YT}Résumé</a> <a href="${mk(h, a)}">Fiche du match</a></small></div>`); });
-  $("out").innerHTML = Object.keys(by).sort((x, y) => y - x).map(j => `<h2 class="j">Journée ${j}</h2><div class="sbs">${by[j].join("")}</div>`).join("") || "<p>Aucun résultat.</p>";
+  $("out").innerHTML = Object.keys(by).filter(j => !$("jr").value || j === $("jr").value).sort((x, y) => y - x).map(j => `<h2 class="j">Journée ${j}</h2><div class="sbs">${by[j].join("")}</div>`).join("") || "<p>Aucun résultat.</p>";
 }
-$("eq").onchange = draw; draw();
+$("jr").onchange = $("eq").onchange = draw; draw();
 
 </script>
 </body>
