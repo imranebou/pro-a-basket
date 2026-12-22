@@ -28,7 +28,7 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : here === "" ? "" : "elite";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<div class="comps">${here === "" ? "" : `<a class="home" href="index.html">Retour à l’accueil</a>`}${(here === "" ? [] : [["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]]).map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${LOGO_LIGUE[k] ? `<img src="${LOGO_LIGUE[k]}" alt="">` : ""}${t}</a>` ).join("")}</div><div class="tabs">` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `</div>` + `<form class="sr" action="recherche.html"><input name="q" type="search" placeholder="Joueur, coach, club" aria-label="Rechercher un joueur, un coach, un club"><button class="lp" type="submit" aria-label="Lancer la recherche"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg></button></form><button id="tg" type="button"></button>`;
+  nav.innerHTML = `<div class="comps">${here === "" ? `<b class="ah">Accueil</b>` : `<a class="home" href="index.html">Retour à l’accueil</a>`}${(here === "" ? [] : [["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]]).map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${LOGO_LIGUE[k] ? `<img src="${LOGO_LIGUE[k]}" alt="">` : ""}${t}</a>` ).join("")}</div><div class="tabs">` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `</div>` + `<form class="sr" action="recherche.html"><input name="q" type="search" placeholder="Joueur, coach, club" aria-label="Rechercher un joueur, un coach, un club"><button class="lp" type="submit" aria-label="Lancer la recherche"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg></button></form><button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { nav.querySelectorAll("details").forEach(x => { if (!x.contains(e.target)) x.open = false; }); });
   d.body.prepend(nav);
   const cur = nav.querySelector(".comps > a[aria-current]"); if (cur) nav.querySelector(".comps").scrollLeft = cur.offsetLeft - 16; // mobile : l'onglet actif reste visible
@@ -47,19 +47,22 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   // transition de page : un rideau rouge (liseré bleu) balaie l'écran quand on change d'onglet
   const w = d.createElement("div"); w.id = "wipe"; d.body.append(w);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (sessionStorage.getItem("wipe") && !reduce) {
-    const k = sessionStorage.getItem("wipe"); sessionStorage.removeItem("wipe"); w.style.transition = "none"; w.classList.add("cover");
-    if (LOGO_LIGUE[k]) w.innerHTML = `<img src="${LOGO_LIGUE[k]}" alt="">`;
-    void w.offsetWidth; setTimeout(() => { w.style.transition = ""; w.classList.remove("cover"); w.classList.add("out"); }, LOGO_LIGUE[k] ? 450 : 40);
+  // contenu du rideau : logo de la ligue (grand si on change de ligue) et nom de l'onglet d'arrivée
+  const show = o => { w.replaceChildren(); if (o.l && LOGO_LIGUE[o.l]) { const im = new Image(); im.alt = ""; im.src = LOGO_LIGUE[o.l]; if (!o.t) im.className = "big"; w.append(im); } if (o.t) { const b = d.createElement("b"); b.textContent = o.t; w.append(b); } };
+  const ws = sessionStorage.getItem("wipe");
+  if (ws && !reduce) {
+    sessionStorage.removeItem("wipe"); w.style.transition = "none"; w.classList.add("cover");
+    let o = {}; try { o = JSON.parse(ws) || {}; } catch (e) {} show(o);
+    void w.offsetWidth; setTimeout(() => { w.style.transition = ""; w.classList.remove("cover"); w.classList.add("out"); }, o.l || o.t ? 450 : 40);
   }
   addEventListener("pageshow", e => { if (e.persisted) { w.className = ""; sessionStorage.removeItem("wipe"); } });
   d.addEventListener("click", e => {
     const a = e.target.closest("#nav a, footer.site a"); if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname && a.search === location.search) return;
     e.preventDefault();
-    // changement de ligue : le rideau porte le logo de la ligue d'arrivée (onglets du haut et tuiles de l'accueil)
-    const k = a.closest(".comps, .tuiles") && !a.classList.contains("home") ? (a.pathname.endsWith("ligue.html") ? new URLSearchParams(a.search).get("l") : "elite") : a.closest("#nav, footer.site") && !a.classList.contains("home") ? comp : "";
-    const logo = k && LOGO_LIGUE[k] ? k : "";
-    sessionStorage.setItem("wipe", logo || "1"); w.className = "cover"; if (logo) w.innerHTML = `<img src="${LOGO_LIGUE[logo]}" alt="">`; setTimeout(() => location.href = a.href, logo ? 650 : 380);
+    // changement de ligue : grand logo de la ligue d'arrivée ; changement d'onglet : son nom ; l'accueil : « Accueil »
+    const ligue = a.closest(".comps, .tuiles") && !a.classList.contains("home") ? (a.pathname.endsWith("ligue.html") ? new URLSearchParams(a.search).get("l") : "elite") : "";
+    const o = ligue && ligue !== comp ? { l: ligue } : a.classList.contains("home") ? { t: "Accueil" } : { l: ligue || comp, t: a.textContent.trim() };
+    sessionStorage.setItem("wipe", JSON.stringify(o)); w.className = "cover"; show(o); setTimeout(() => location.href = a.href, 650);
   });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 })();

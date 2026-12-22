@@ -237,8 +237,11 @@ html.dark .figs b, html.dark .s b, html.dark .scorers .pts { color: var(--color-
 
 /* rideau de transition entre les onglets */
 #wipe { position: fixed; inset: 0; z-index: var(--z-toast); background: var(--color-accent); border-right: var(--space-sm) solid var(--color-blue); transform: translateX(-102%); transition: transform var(--dur-long) var(--ease-in-out); pointer-events: none; }
-#wipe { display: grid; place-items: center; }
-#wipe img { height: 9rem; max-width: 70vw; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-md); }
+#wipe { display: grid; place-items: center; align-content: center; gap: var(--space-lg); }
+#wipe img { height: 6rem; max-width: 70vw; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-sm); }
+#wipe img.big { height: min(18rem, 45vh); max-width: 80vw; padding: var(--space-lg); }
+#wipe b { font: var(--display-weight) var(--text-3xl)/1 var(--font-display); text-transform: uppercase; color: var(--color-accent-ink); }
+#nav .ah { font: var(--display-weight) var(--text-2xl)/1 var(--font-display); text-transform: uppercase; }
 #wipe.cover { transform: translateX(0); pointer-events: auto; }
 #wipe.out { transform: translateX(102%); }
 
