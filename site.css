@@ -306,3 +306,21 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
 @media (max-width: 56rem) { .tuiles ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 34rem) { .tuiles ul { grid-template-columns: minmax(0, 1fr); } .tuiles a { min-height: 11rem; } .tuiles img { height: 6rem; } }
 .club b { padding-right: 2.5rem; }
+/* téléphone : barre du haut compacte, saisies pleine largeur, scores lisibles */
+@media (max-width: 40rem) {
+  #nav { gap: var(--space-xs) var(--space-sm); padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
+  #nav > a:not(.mark) { flex: none; white-space: nowrap; }
+  #nav form.sr { flex: 1 1 0; min-width: 0; }
+  #nav form.sr input { min-width: 0; }
+  #nav button#tg { flex: none; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .bar input, .bar select, input[type="search"] { width: 100%; max-width: none; }
+  .m { gap: var(--space-xs); }
+  .m .sc { font-size: var(--text-lg); text-align: center; }
+  .m b, .m a { overflow-wrap: anywhere; }
+}
+#nav .tabs { display: contents; }
+@media (max-width: 40rem) {
+  #nav .tabs { display: flex; gap: var(--space-md); flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; align-items: center; }
+  #nav .tabs > a, #nav .tabs > details { flex: none; }
+}

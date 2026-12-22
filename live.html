@@ -41,7 +41,7 @@ function draw() {
 }
 async function load() {
   try { const r = await fetch("/api/live", { cache: "no-store" }); const j = await r.json(); if (j.error) throw 0; D = { played: j.played, fixtures: j.fixtures, src: "Relu à " + j.at, live: 1 }; }
-  catch (e) { D.src = D.src.replace(/^(?!Pas)/, "") + (location.protocol === "file:" || !D.live ? " — pour le direct, lancer python3 serveur.py et ouvrir http://localhost:8000/live.html" : ""); }
+  catch (e) { D.src = D.src.replace(/^(?!Pas)/, "") + ((location.protocol === "file:" || location.hostname === "localhost") && !D.live ? " — pour le direct, lancer python3 serveur.py et ouvrir http://localhost:8000/live.html" : ""); }
   draw();
 }
 $("dt").value = new URLSearchParams(location.search).get("date") || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
