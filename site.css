@@ -434,3 +434,7 @@ a:hover { text-decoration-color: var(--color-ink); }
 /* retour à l'accueil : rideau blanc */
 #wipe[data-l=""] { background: var(--wipe-home); border-right-color: var(--color-rule-2); }
 #wipe[data-l=""] b { color: var(--color-band); }
+/* le mot « derby » bien visible */
+.jr .une .u-t small.dbyb { display: inline-block; background: var(--color-paper); color: var(--lc, var(--color-blue)); font: var(--display-weight) var(--text-xl)/1 var(--font-display); text-transform: uppercase; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-card); opacity: 1; margin-bottom: var(--space-xs); }
+.jr .dbyc small b { font-size: var(--text-md); }
+.jr .une .u-t small.dbyb { display: block; width: fit-content; background: var(--wipe-home); }
