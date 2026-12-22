@@ -400,3 +400,8 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 #nav .comps > a[data-k][aria-current], .flt .btn.p[data-k] { background: var(--lc, var(--color-blue)); border-color: var(--lc, var(--color-blue)); color: var(--color-accent-ink); }
 .flt .btn.p:not([data-k=""]) { background: var(--lc, var(--color-blue)); }
 .flt .btn.p:hover { background: color-mix(in oklab, var(--lc, var(--color-blue)) 80%, var(--color-band)); color: var(--color-accent-ink); }
+/* survol : blanc (couleur de texte du thème) au lieu de la couleur d'accent */
+.jr li a:hover, .jr .art a:hover h4, .jr .dbyc:hover h4, .jr article h2 a:hover { color: var(--color-ink); }
+a:hover { text-decoration-color: var(--color-ink); }
+.sb:hover, .sb:focus-visible, #nav .comps > a:not([aria-current]):hover { border-color: var(--color-ink); }
+#nav a:not(.mark):hover, #nav summary:hover { border-bottom-color: var(--color-ink); }

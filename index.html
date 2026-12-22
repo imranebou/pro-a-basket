@@ -17,8 +17,7 @@
   <div class="flt" id="flt" role="group" aria-label="Filtrer par ligue"></div>
   <section class="arts-s" id="fav" hidden><h3>Pour vous</h3><div class="sbs jour" id="fav-l"></div></section>
   <section class="arts-s"><h3 id="auj-t"></h3><div class="sbs jour" id="auj-l"></div></section>
-  <section class="arts-s" id="sem" hidden><h3>Cette semaine</h3><ul class="sem" id="sem-l"></ul></section>
-  <section class="arts-s" id="dby" hidden><h3 id="dby-t"></h3><div class="dbys" id="dby-l"></div></section>
+    <section class="arts-s" id="dby" hidden><h3 id="dby-t"></h3><div class="dbys" id="dby-l"></div></section>
   <section class="arts-s" id="art-s"><h3>Les articles</h3><div class="arts" id="arts"></div><p><a href="archives.html">Voir les résultats des jours précédents</a></p></section>
   <div class="cols">
     <div class="col">
@@ -66,9 +65,6 @@
     const jour = F.some(m => m[0] === auj) ? auj : F.map(m => m[0]).filter(d => d > auj).sort()[0];
     $("auj-t").textContent = !jour ? "Aucun match à venir" : jour === auj ? "Aujourd’hui" : "Prochains matchs, " + dt(jour);
     $("auj-l").innerHTML = jour ? F.filter(m => m[0] === jour).sort(tri).map(carte).join("") : "";
-    // cette semaine : les 7 jours suivants
-    const lim = new Date(+n + 7 * 864e5), l7 = lim.getFullYear() + "-" + pad(lim.getMonth() + 1) + "-" + pad(lim.getDate()), sem = F.filter(m => m[4] === null && m[0] > (jour || auj) && m[0] <= l7 && !fm.includes(m)).sort(tri);
-    $("sem-l").innerHTML = sem.slice(0, 16).map(m => ligne(m).replace("</b>", `</b> <small>${dt(m[0]).slice(0, 5)} ${m[1]}</small>`)).join("") + (sem.length > 16 ? `<li><small>et ${sem.length - 16} autres matchs</small></li>` : ""); $("sem").hidden = !sem.length;
     // derbys : bandeau créé pour chacun
     const D = DERBYS(), dl = D.liste.filter(({ m }) => !filtre || m[2] === filtre);
     $("dby-t").textContent = (D.jour === auj ? "Derby du jour" : "Prochain derby, " + (D.jour ? dt(D.jour) : "")) + (dl.length > 1 ? "s" : "");
