@@ -251,3 +251,4 @@ body > header.e2 img { width: auto; height: 120px; max-width: 100%; background: 
 #nav details.lig div { min-width: 13rem; }
 #nav details.lig div a { display: flex; align-items: center; gap: var(--space-sm); }
 #nav details.lig div img { height: 28px; width: 40px; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-2xs); }
+#nav details.lig div b { display: grid; place-items: center; height: 28px; width: 40px; flex: none; background: var(--color-tile); color: var(--color-accent); border-radius: var(--radius-card); font-size: var(--text-sm); }

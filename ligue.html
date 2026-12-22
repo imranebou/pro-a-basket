@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ligues, Pro A</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1 id="t">Ligue</h1><p id="d"></p></header>
+<main>
+  <h2>Suivre cette ligue</h2>
+  <ul><li><a href="https://www.ffbb.com" target="_blank" rel="noopener"><b>ffbb.com</b> <small>Site de la Fédération Française de Basketball : compétitions, calendriers et résultats</small></a></li></ul>
+  <p><small>Ce site suit la Betclic Élite : les clubs, joueurs et résultats de cette ligue n’y sont pas.</small></p>
+  <p><a class="btn p" href="index.html">Retour à la Betclic Élite</a></p>
+</main>
+<script src="data.js"></script>
+<script src="nav.js"></script>
+<script>
+  const L = { nm1: ["NM1", "Nationale masculine 1, troisième division du basket français."], wonderligue: ["Wonderligue", "Le championnat de France féminin de basket."] };
+  const l = L[new URLSearchParams(location.search).get("l")] || L.nm1;
+  document.title = l[0] + ", Pro A"; t.textContent = l[0]; d.textContent = l[1];
+</script>
+</body>
+</html>
