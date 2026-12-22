@@ -450,3 +450,6 @@ a:hover { text-decoration-color: var(--color-ink); }
 /* logo LNB en haut à droite */
 #nav .comps > a.lnb { margin-left: auto; padding: 0; border: 0; flex: none; }
 #nav .comps > a.lnb img { height: 44px; width: 44px; max-width: none; padding: 0; background: var(--wipe-home); border-radius: 50%; }
+
+.btn.p:hover { background: var(--color-ink); color: var(--color-paper); }
+img.yt { height: 16px; width: 16px; object-fit: contain; } img.yt[alt="YouTube"] { width: auto; }

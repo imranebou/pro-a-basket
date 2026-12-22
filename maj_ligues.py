@@ -120,6 +120,16 @@ def rendu(u):
     t = re.sub(r"\n\s*\n+", "\n", re.sub(r"<[^>]+>", "\n", html.unescape(t)))
     return h, " | ".join(x.strip() for x in t.split("\n") if x.strip())
 
+def reseaux(u):
+    """Facebook, Instagram et YouTube trouvés sur la page d'accueil du club (les liens vers des publications sont ignorés)."""
+    try: h = get(u)
+    except Exception: return {}
+    out = {}
+    for cle, motif in (("fb", r"https?://(?:www\.)?facebook\.com/(?!sharer|share|tr\?|plugins|dialog|ffbasketball)[^\"'<>\s?#]+"), ("ig", r"https?://(?:www\.)?instagram\.com/(?!p/|reel/|ffbb_officiel)[^\"'<>\s?#]+"), ("yt", r"https?://(?:www\.)?youtube\.com/(?:@|c/|channel/|user/)[^\"'<>\s?#]+")):
+        m = re.search(motif, h)
+        if m: out[cle] = m.group(0)
+    return out
+
 def elite2():
     h0, t = rendu(E2 % "standings/elite2"); h = h0
     cl = [[int(a), b.strip(), None, int(c), int(d), int(e), int(g)] for a, b, c, d, e, g in
@@ -160,6 +170,8 @@ def elite2():
         clubs_e2[club] = {"adresse": "", "tel": "", "staff": [], "url": lien.group(1) if lien else "", "billetterie": bil.group(1) if bil else ""}
         for n, nom, pos, tl, age, ppm, rpm, pd in re.findall(r"(\d+) \| ([^|]+?) \| ([\d/ ]+ - [^|]+?) \| Taille - (\d*) \| Âge - (\d*) \| PPM \| ([\d.]+) \| RPM \| ([\d.]+) \| PdPM \| ([\d.]+)", r):
             joueurs.append([nom.strip(), "", f"{tl} cm" if tl else "", club, pos.split(" - ")[-1], float(ppm), float(rpm), float(pd), cartes.get(nom.strip())])
+    for c in clubs_e2.values():
+        if c["url"]: c.update(reseaux(c["url"]))
     logos_e2 = {html.unescape(a): "https://assets.altrstat.xyz/images/Basketball/Team/%s/logoBlack/sm.png" % i for a, i in re.findall(r'alt="([^"]+)"[^>]*?Team%2F(\d+)%2F', h0)}
     return {"nom": "Élite 2", "source": "https://lnb.fr", "classement": {"Classement": cl}, "matchs": ms, "joueurs": joueurs, "logos": logos_e2, "clubs": clubs_e2,
             "leaders": {}}

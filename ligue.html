@@ -124,7 +124,7 @@
       f.staff && f.staff.length ? ["Staff et dirigeants", f.staff.map(s => esc(s[0]) + " <small>" + esc(s[1]) + "</small>").join("<br>")] : null,
       f.url && !f.url.includes("ffbb.com") && !f.url.includes("basketlfb") ? ["Site du club", `<a href="${esc(f.url)}" target="_blank" rel="noopener">Site officiel du club</a>`] : null,
       f.url && (f.url.includes("ffbb.com") || f.url.includes("basketlfb")) ? ["Fiche officielle", `<a href="${esc(f.url)}" target="_blank" rel="noopener">Page du club sur le site de la ligue</a>`] : null,
-      f.yt || f.fb || f.ig ? ["Réseaux du club", [["yt", "Chaîne YouTube"], ["fb", "Facebook"], ["ig", "Instagram"]].filter(([c]) => f[c]).map(([c, t]) => `<a href="${esc(f[c])}" target="_blank" rel="noopener">${t}</a>`).join(" ")] : null,
+      f.yt || f.fb || f.ig ? ["Réseaux du club", [["yt", SOC.yt + "Chaîne YouTube"], ["fb", SOC.fb + "Facebook"], ["ig", SOC.ig + "Instagram"]].filter(([c]) => f[c]).map(([c, t]) => `<a href="${esc(f[c])}" target="_blank" rel="noopener">${t}</a>`).join(" ")] : null,
       f.billetterie ? ["Billetterie", `<a href="${esc(f.billetterie)}" target="_blank" rel="noopener">Acheter une place</a>`] : null]
       .filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("") || "<dt>Informations</dt><dd>Adresse et dirigeants non trouvés pour ce club.</dd>";
     const eff = l.joueurs.filter(j => j[3] === c);
