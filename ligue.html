@@ -25,7 +25,7 @@
 </section>
 
 <section class="sheet" data-p="classement"><h2>Classement</h2><div id="tb"></div></section>
-<section class="sheet" data-p="calendrier"><h2>Résultats</h2><div id="re"></div><h2>Prochains matchs</h2><div id="pr"></div></section>
+<section class="sheet" data-p="calendrier"><p id="ou" hidden></p><h2>Résultats</h2><div id="re"></div><h2>Prochains matchs</h2><div id="pr"></div></section>
 <section class="sheet" data-p="joueurs"><h2>Joueurs</h2>
   <p><input id="q" type="search" placeholder="Chercher un joueur ou un club" aria-label="Chercher un joueur ou un club"></p>
   <table id="jo"></table></section>
@@ -80,10 +80,13 @@
     rs.map(r => `<tr><td>${r[0]}</td><td><a href="${club(r[1])}">${esc(r[1])}</a></td>${r[2] === null ? "" : `<td>${r[2]}</td>`}<td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("") + "</table>").join("");
 
   // calendrier : cartes de score
-  const sb = m => { const ok = m[4] !== null, h = ok && m[4] > m[5], a = ok && m[5] > m[4];
-    return `<a class="sb" href="duel.html?l=${cle}&a=${encodeURIComponent(m[3])}&b=${encodeURIComponent(m[6])}"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small>` +
-      `<span class="t${h ? " win" : ""}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${a ? " win" : ""}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
+  // carte de match : lignes cliquables vers le face-à-face, puis liens « où regarder » quand la ligue en indique
+  const dif = (m, ok) => m[7] || m[8] ? `<span class="dif">${m[7] ? `<a href="${esc(m[7])}" target="_blank" rel="noopener">${YT} ${ok ? "Revoir" : "Regarder"} sur YouTube</a>` : ""}${m[8] ? `<a href="${esc(m[8])}" target="_blank" rel="noopener">Statistiques en direct</a>` : ""}</span>` : "";
+  const sb = m => { const ok = m[4] !== null, h = ok && m[4] > m[5], a = ok && m[5] > m[4], u = `duel.html?l=${cle}&a=${encodeURIComponent(m[3])}&b=${encodeURIComponent(m[6])}`;
+    return `<div class="sb"><small>${dt(m[0])}${ok ? "" : ", <b class='hr'>" + m[1] + "</b>"}, ${esc(m[2])}</small>` +
+      `<a class="t${h ? " win" : ""}" href="${u}">${logo(m[3])}<b>${esc(m[3])}</b><i>${ok ? m[4] : ""}</i></a><a class="t${a ? " win" : ""}" href="${u}">${logo(m[6])}<b>${esc(m[6])}</b><i>${ok ? m[5] : ""}</i></a>${dif(m, ok)}</div>`; };
   const li = sb;
+  if (l.matchs.some(m => m[7])) { $("ou").innerHTML = `Où regarder : chaque match indique son lien YouTube quand la ligue en donne un${l.tv ? `, et la chaîne <a href="${esc(l.tv)}" target="_blank" rel="noopener">${YT} de la ligue</a> diffuse les rencontres` : ""}. Les statistiques en direct sont sur la plupart des matchs.`; $("ou").hidden = false; }
   $("re").outerHTML = `<div class="sbs" id="re">${jou.slice().reverse().slice(0, 24).map(sb).join("") || "<p>Aucun résultat</p>"}</div>`;
   $("pr").outerHTML = `<div class="sbs" id="pr">${av.slice(0, 24).map(sb).join("") || "<p>Aucun match à venir</p>"}</div>`;
 

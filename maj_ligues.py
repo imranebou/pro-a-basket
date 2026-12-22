@@ -35,8 +35,10 @@ def matchs(base):
         sc = re.findall(r'team__score[^"]*">\s*(\d+)', b)
         if not (d and len(eq) == 2): continue
         mo = int(d.group(2)); an = 2026 if mo >= 7 else 2027
-        out.append([f"{an}-{d.group(2)}-{d.group(1)}", d.group(3), html.unescape(j.group(1)) if j else "",
-                    html.unescape(eq[0]), int(sc[0]) if len(sc) == 2 else None, int(sc[1]) if len(sc) == 2 else None, html.unescape(eq[1])])
+        tv = re.search(r'href="([^"]+)"[^>]*title="TV"', b); st = re.search(r'href="([^"]+)"[^>]*title="Live stats"', b)  # où regarder, statistiques en direct
+        out.append([f"{an}-{d.group(2)}-{d.group(1)}", d.group(3), html.unescape(j.group(1)).replace("Group ", "Poule ") if j else "",
+                    html.unescape(eq[0]), int(sc[0]) if len(sc) == 2 else None, int(sc[1]) if len(sc) == 2 else None, html.unescape(eq[1]),
+                    html.unescape(tv.group(1)) if tv else "", html.unescape(st.group(1)) if st else ""])
     return out
 
 def logos(base):
@@ -159,6 +161,7 @@ if __name__ == "__main__":
     res = {}
     for k, (nom, base) in SITES.items():
         res[k] = {"nom": nom, "source": base.split("/saison")[0], "classement": classement(base), "matchs": matchs(base), "joueurs": joueurs(base), "logos": logos(base), "leaders": leaders(base)}
+        ch = re.search(r'href="(https://www\.youtube\.com/@[^"/]*TV[^"]*)"', get(base + "/calendrier")); res[k]["tv"] = ch.group(1) if ch else ""  # chaîne officielle de la ligue, si la page en cite une
         res[k]["clubs"], st = fiches(base)
         for j in res[k]["joueurs"]:
             v = st.get(j[3], {}).get(j[0]) or next((x[j[0]] for x in st.values() if j[0] in x), None)
