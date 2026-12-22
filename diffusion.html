@@ -31,7 +31,7 @@ const lg = t => `<img src="logos/${LOGOS[t]}" alt="" class="lgs">`;
 Object.keys(CLUBS).sort().forEach(t => $("eq").insertAdjacentHTML("beforeend", `<option>${t}</option>`));
 function draw() {
   const t = $("eq").value, by = {};
-  A_VENIR.forEach(([j, d, h, a]) => { if (t && h !== t && a !== t) return; (by[j] ||= []).push(`<li class="up">${d}, <a href="${mk(h, a)}">${lg(h)}${h} – ${lg(a)}${a}</a> ${BC(d)}</li>`); });
+  A_VENIR.forEach(([j, d, h, a]) => { if (t && h !== t && a !== t) return; (by[j] ||= []).push(`<li class="up">${FR(d)}, <a href="${mk(h, a)}">${lg(h)}${h} – ${lg(a)}${a}</a> ${BC(d)} <small><a href="${mk(h, a)}">Fiche du match</a> ${MAPLINK(h)}</small></li>`); });
   $("out").innerHTML = Object.keys(by).sort((x, y) => x - y).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun match.</p>";
 }
 $("eq").onchange = draw; draw();

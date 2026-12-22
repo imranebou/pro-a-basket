@@ -30,7 +30,7 @@ const T = Object.keys(CLUBS).sort((x, y) => CLUBS[x].rank - CLUBS[y].rank);
 $("eq").innerHTML = T.map(t => `<a class="club" href="equipe.html?team=${encodeURIComponent(t)}" style="--c:${COULEURS[t]}"><img src="logos/${LOGOS[t]}" alt=""><span class="rk">${CLUBS[t].rank}</span><b>${t}</b><span>${CLUBS[t].salle}</span></a>`).join("");
 const ini = n => n.split(" ").map(w => w[0]).slice(0, 2).join("");
 $("co").innerHTML = COACHS.map(([n, club, ph, note]) => `<a href="coach.html?c=${encodeURIComponent(n)}"><div class="ph">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="ini">${ini(n)}</span>`}</div><b>${n}</b><small>${club}${note ? ", " + note : ""}</small></a>`).join("");
-$("sa").innerHTML = T.map(t => `<a class="arena" href="equipe.html?team=${encodeURIComponent(t)}"><div class="ph"><img src="equipes/${encodeURIComponent(t)}.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>${CLUBS[t].salle}</b><small>${t}</small></a>`).join("");
+$("sa").innerHTML = T.map(t => `<a class="arena" href="${MAPURL(CLUBS[t].salle, t)}" target="_blank" rel="noopener" title="Voir sur Google Maps"><div class="ph"><img src="equipes/${encodeURIComponent(t)}.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>${CLUBS[t].salle}</b><small>${t}, voir sur Google Maps</small></a>`).join("");
 
 </script>
 </body>

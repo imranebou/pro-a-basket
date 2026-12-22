@@ -11,7 +11,7 @@
 <header><h1>En direct</h1></header>
 <main>
   <div class="bar"><input type="date" id="dt"><button id="rf" type="button">Actualiser</button></div>
-  <div id="out"></div>
+  <h2 id="jr"></h2><div id="out"></div>
   <p><small id="src"></small></p>
   <h2>Où regarder les matchs</h2>
   <ul style="line-height:1.8">
@@ -27,7 +27,7 @@
 const $ = id => document.getElementById(id);
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 let D = { played: MATCHS, fixtures: A_VENIR, src: "données du site (dernière mise à jour " + (typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE) + ")" };
-const card = (h, a, mid, et, cl) => `<div class="m ${cl}"><div><img src="logos/${LOGOS[h]}" alt=""><b>${h}</b></div><div class="sc">${mid}</div><div><img src="logos/${LOGOS[a]}" alt=""><b>${a}</b></div><div class="et">${et}</div></div>`;
+const card = (h, a, mid, et, cl, d) => `<div class="m ${cl}"><div><img src="logos/${LOGOS[h]}" alt=""><b>${h}</b></div><div class="sc">${mid}</div><div><img src="logos/${LOGOS[a]}" alt=""><b>${a}</b></div><div class="et">${et}${d ? " " + BC(d) : ""} <a href="match.html?m=${encodeURIComponent(h + "|" + a)}">Fiche du match</a> ${MAPLINK(h)}</div></div>`;
 function draw() {
   const d = new Date($("dt").value + "T12:00"), key = d.getDate() + " " + MOIS[d.getMonth()], now = new Date(), isToday = d.toDateString() === now.toDateString();
   const own = d2 => new RegExp("\\b" + key.replace(".", "\\.") + "(?!\\S)|\\b" + key.replace(".", "\\.") + " \\d").test(d2.replace(/^\S+ /, "").replace(/^1er/, "1"));
@@ -35,11 +35,11 @@ function draw() {
   D.fixtures.filter(f => own(f[1])).forEach(([j, ds, h, a]) => {
     const t = /(\d\d):(\d\d)$/.exec(ds), st = t && new Date(d.getFullYear(), d.getMonth(), d.getDate(), +t[1], +t[2]);
     const enCours = isToday && st && now >= st && now - st < 2.5 * 3600e3;
-    out.push([st ? +st : 0, enCours ? card(h, a, "–", `<span class="dot"></span> En cours (début ${t[0]}) : score pas encore publié, actualisez`, "cours") : card(h, a, t ? t[0] : "?", `Journée ${j}, à venir`, "avenir")]);
+    out.push([st ? +st : 0, enCours ? card(h, a, "–", `<span class="dot"></span> En cours (début ${t[0]}) : score pas encore publié, actualisez`, "cours", ds) : card(h, a, t ? t[0] : "?", `Journée ${j}, à venir`, "avenir", ds)]);
   });
   D.played.filter(m => own(m[1])).forEach(([j, ds, h, hs, as, a]) => out.push([0, card(h, a, hs + " – " + as, `Journée ${j}, terminé`, "fin")]));
   $("out").innerHTML = out.sort((x, y) => x[0] - y[0]).map(x => x[1]).join("") || "<p>Aucun match ce jour-là.</p>";
-  $("src").textContent = "Source : " + D.src;
+  $("src").textContent = "Source : " + D.src; $("jr").textContent = "Matchs du " + d.toLocaleDateString("fr-FR");
 }
 async function load() {
   try { const r = await fetch("/api/live", { cache: "no-store" }); const j = await r.json(); if (j.error) throw 0; D = { played: j.played, fixtures: j.fixtures, src: "basketguru.fr, relu à " + j.at }; }

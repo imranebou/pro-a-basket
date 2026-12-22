@@ -28,9 +28,9 @@ function draw() {
   const ok = (h, a) => !t || h === t || a === t;
   const mk = (h, a) => "match.html?m=" + encodeURIComponent(h + "|" + a);
   if (ty !== "v") MATCHS.forEach(([j, d, h, hs, as, a]) => { if (!ok(h, a)) return; const cl = t ? ((h === t) === (hs > as) ? "w" : "d") : "fin";
-    (by[j] ||= []).push(`<li class="${cl}">${d}, <a href="${mk(h, a)}">${lg(h)}${h} <b>${hs} - ${as}</b> ${lg(a)}${a}</a><br><small><a href="${VIDEOS[h + "|" + a] ? "https://www.youtube.com/watch?v=" + VIDEOS[h + "|" + a] : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">Résumé vidéo</a></small></li>`); });
-  if (ty !== "j") A_VENIR.forEach(([j, d, h, a]) => ok(h, a) && (by[j] ||= []).push(`<li class="up">${d}, <a href="${mk(h, a)}">${lg(h)}${h} – ${lg(a)}${a}</a><br><small><a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a></small> ${BC(d)} <small><a href="https://lnb.fr" target="_blank" rel="noopener">à confirmer sur lnb.fr</a></small></li>`));
-  $("out").innerHTML = Object.keys(by).sort((x, y) => x - y).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun match.</p>";
+    (by[j] ||= []).push(`<li class="${cl}">${FR(d)}, <a href="${mk(h, a)}">${lg(h)}${h} <b>${hs} - ${as}</b> ${lg(a)}${a}</a><br><small><a href="${VIDEOS[h + "|" + a] ? "https://www.youtube.com/watch?v=" + VIDEOS[h + "|" + a] : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">${YT}Résumé vidéo</a> <a href="${mk(h, a)}">Fiche du match</a> ${MAPLINK(h)}</small></li>`); });
+  if (ty !== "j") A_VENIR.forEach(([j, d, h, a]) => ok(h, a) && (by[j] ||= []).push(`<li class="up">${FR(d)}, <a href="${mk(h, a)}">${lg(h)}${h} – ${lg(a)}${a}</a><br><small><a href="${BILLETTERIE[h]}" target="_blank" rel="noopener">Billetterie de ${h}</a></small> ${BC(d)} <small><a href="${mk(h, a)}">Fiche du match</a> ${MAPLINK(h)}</small></li>`));
+  $("out").innerHTML = Object.keys(by).sort((x, y) => ty === "v" ? x - y : y - x).map(j => `<h2 class="j">Journée ${j}</h2><ul>${by[j].join("")}</ul>`).join("") || "<p>Aucun match.</p>";
 }
 $("eq").onchange = $("ty").onchange = draw; draw();
 </script>

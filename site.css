@@ -254,12 +254,12 @@ body > header.e2 img { width: auto; height: 120px; max-width: 100%; background: 
 #nav details.lig div b { display: grid; place-items: center; height: 28px; width: 40px; flex: none; background: var(--color-tile); color: var(--color-accent); border-radius: var(--radius-card); font-size: var(--text-sm); }
 
 /* onglets des compétitions */
-#nav .comps { flex-basis: 100%; display: flex; gap: var(--space-xs); flex-wrap: wrap; }
-#nav .comps a { font: var(--display-weight) var(--text-md)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
-#nav .comps a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
-#nav .comps a:not([aria-current]):hover { border-color: var(--color-accent-deep); }
-#nav .comps a { display: inline-flex; align-items: center; gap: var(--space-xs); }
-#nav .comps img, img.lgl { height: 24px; width: auto; max-width: 56px; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-2xs); }
+#nav .comps { align-items: center; flex-basis: 100%; display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+#nav .comps > a { font: var(--display-weight) var(--text-md)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+#nav .comps > a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+#nav .comps > a:not([aria-current]):hover { border-color: var(--color-accent-deep); }
+#nav .comps > a { display: inline-flex; align-items: center; gap: var(--space-xs); }
+#nav .comps > a img, img.lgl { height: 24px; width: auto; max-width: 56px; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-2xs); }
 img.lgl { height: 40px; max-width: 80px; margin-right: var(--space-sm); vertical-align: middle; }
 #comp a { display: flex; align-items: center; }
 #comp img.lgl { width: 80px; flex: none; }
@@ -278,3 +278,8 @@ img.lgl { height: 40px; max-width: 80px; margin-right: var(--space-sm); vertical
 /* photos des joueurs dans les tableaux */
 td img.pj { height: 36px; width: 36px; object-fit: cover; object-position: center top; background: var(--color-paper-3); border-radius: var(--radius-card); display: block; }
 .scorers .ph img.pp { height: 100%; width: 100%; object-fit: contain; object-position: center bottom; }
+#nav .comps details.lig { margin: 0 var(--space-xs) 0 calc(var(--space-xs) * -1); position: relative; }
+#nav .comps details.lig div { position: absolute; left: 0; top: 100%; z-index: var(--z-sticky-nav); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-xs) var(--space-sm); display: grid; gap: var(--space-2xs); min-width: 12rem; }
+img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middle; margin-right: var(--space-2xs); }
+.bc a { border: 0; display: inline-block; }
+.sb a.t { text-decoration: none; }

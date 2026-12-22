@@ -26,7 +26,7 @@ const q = new URLSearchParams(location.search).get("team"); if (q) $("eq").value
 function draw() {
   const t = $("eq").value, by = {}, im = x => `<img src="logos/${LOGOS[x]}" alt="">`;
   MATCHS.forEach(([j, d, h, hs, as, a]) => { if (t && h !== t && a !== t) return;
-    (by[j] ||= []).push(`<a class="sb" href="${mk(h, a)}"><small>${d}</small><span class="t${hs > as ? " win" : ""}">${im(h)}<b>${h}</b><i>${hs}</i></span><span class="t${as > hs ? " win" : ""}">${im(a)}<b>${a}</b><i>${as}</i></span></a>`); });
+    (by[j] ||= []).push(`<div class="sb"><small>${FR(d)}</small><a class="t${hs > as ? " win" : ""}" href="${mk(h, a)}">${im(h)}<b>${h}</b><i>${hs}</i></a><a class="t${as > hs ? " win" : ""}" href="${mk(h, a)}">${im(a)}<b>${a}</b><i>${as}</i></a><small><a href="${VIDEOS[h + "|" + a] ? "https://www.youtube.com/watch?v=" + VIDEOS[h + "|" + a] : "https://www.youtube.com/results?search_query=" + encodeURIComponent("résumé " + h + " " + a + " Betclic Élite 2026-2027")}" target="_blank" rel="noopener">${YT}Résumé</a> <a href="${mk(h, a)}">Fiche du match</a></small></div>`); });
   $("out").innerHTML = Object.keys(by).sort((x, y) => y - x).map(j => `<h2 class="j">Journée ${j}</h2><div class="sbs">${by[j].join("")}</div>`).join("") || "<p>Aucun résultat.</p>";
 }
 $("eq").onchange = draw; draw();

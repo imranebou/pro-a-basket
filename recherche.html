@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recherche, Pro A</title>
+<meta name="description" content="Chercher un joueur, un entraîneur, un club ou une équipe dans toutes les compétitions.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Recherche</h1><p>Un joueur, un entraîneur, un club ou une équipe, dans les quatre compétitions.</p></header>
+<main>
+  <div class="bar"><input id="q" type="search" placeholder="Rechercher" autocomplete="off" aria-label="Recherche">
+  <select id="ty" aria-label="Type"><option value="">Tout</option><option value="j">Joueurs</option><option value="c">Entraîneurs</option><option value="e">Clubs et équipes</option></select></div>
+  <div id="out"></div>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="ligues.js"></script>
+<script src="nav.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
+const NOM = { nm1: "NM1", elite2: "Élite 2", wonderligue: "Wonderligue" };
+const E = [], J = [], C = [];
+Object.keys(CLUBS).forEach(t => E.push([t, "Betclic Élite", "equipe.html?team=" + encodeURIComponent(t)]));
+Object.entries(STATS).forEach(([k, x]) => J.push([x.n, x.p + ", " + (TEAMS[x.t] || x.t) + ", Betclic Élite", "joueur.html?p=" + k]));
+COACHS.forEach(([n, club]) => C.push([n, "Entraîneur, " + club + ", Betclic Élite", "coach.html?c=" + encodeURIComponent(n)]));
+Object.keys(NOM).forEach(k => {
+  const l = LIGUES[k];
+  [...new Set(Object.values(l.classement).flat().map(r => r[1]))].forEach(c => E.push([c, NOM[k], `ligue.html?l=${k}&p=club&c=${encodeURIComponent(c)}`]));
+  l.joueurs.forEach(j => J.push([j[0], j[3] + ", " + NOM[k], `ligue.html?l=${k}&p=joueurs&q=${encodeURIComponent(j[0])}`]));
+});
+function draw() {
+  const q = norm($("q").value.trim()), ty = $("ty").value;
+  if (q.length < 2) { $("out").innerHTML = "<p>Tape au moins deux lettres.</p>"; return; }
+  const sec = (titre, arr) => { const r = arr.filter(x => norm(x[0]).includes(q)).slice(0, 40);
+    return r.length ? `<h2>${titre} <small>${r.length}</small></h2><ul>${r.map(([n, d, u]) => `<li><a href="${u}"><b>${esc(n)}</b> <small>${esc(d)}</small></a></li>`).join("")}</ul>` : ""; };
+  $("out").innerHTML = (ty === "" || ty === "e" ? sec("Clubs et équipes", E) : "") + (ty === "" || ty === "c" ? sec("Entraîneurs", C) : "") + (ty === "" || ty === "j" ? sec("Joueurs", J) : "") || "<p>Aucun résultat.</p>";
+}
+$("q").oninput = $("ty").onchange = draw;
+$("q").value = new URLSearchParams(location.search).get("q") || ""; draw();
+</script>
+</body>
+</html>
