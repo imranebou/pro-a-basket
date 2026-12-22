@@ -3,6 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pro A, le basket français</title>
+<meta name="description" content="Betclic Élite, Élite 2, NM1 et Wonderligue : les résultats, les classements et les matchs du jour.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pro A, le basket français">
+<meta property="og:description" content="Résultats, classements, derbys et articles du basket français : Betclic Élite, Élite 2, NM1 et Wonderligue.">
+<meta property="og:image" content="https://imranebou.github.io/pro-a-basket/logos/betclic.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="jr">
+  <p class="dateline" id="dl"></p>
+  <div class="flt" id="flt" role="group" aria-label="Filtrer par ligue"></div>
+  <p class="lgd" aria-label="Couleurs des ligues"><span data-k="elite">Betclic Élite</span><span data-k="elite2">Élite 2</span><span data-k="nm1">NM1</span><span data-k="wonderligue">Wonderligue</span></p>
+  <section id="une" hidden></section>
+  <section class="arts-s" id="en-direct" hidden><h3>Matchs en cours</h3><div class="sbs jour" id="en-direct-l"></div></section>
+  <section class="arts-s" id="fav" hidden><h3>Pour vous</h3><div class="sbs jour" id="fav-l"></div></section>
+  <section class="arts-s"><h3 id="auj-t"></h3><div class="sbs jour" id="auj-l"></div></section>
+  <section class="arts-s" id="stars" hidden><h3>Les meilleurs marqueurs</h3><div class="stars" id="stars-l"></div></section>
+    <section class="arts-s" id="dby" hidden><h3 id="dby-t"></h3><div class="dbys" id="dby-l"></div></section>
+  <section class="arts-s" id="art-s"><h3>Les articles</h3><div class="arts" id="arts"></div><p><a href="archives.html">Voir les résultats des jours précédents</a></p></section>
+  <section class="arts-s"><h3>Derniers résultats</h3><div class="sbs jour" id="res"></div></section>
+  <section class="arts-s"><h3>En tête des classements</h3><div class="sbs jour" id="tete"></div></section>
+  <section class="arts-s"><h3>Meilleurs passeurs</h3><div class="sbs jour" id="pass"></div></section>
+  <section class="arts-s"><h3>Meilleurs rebondeurs</h3><div class="sbs jour" id="reb"></div></section>
+  <div class="cols">
+    <div class="col">
+      <section id="inf" hidden><h3>Infos du jour</h3><div class="sbs jour" id="inf-l"></div></section>
+    </div>
+    <div class="col">
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="photos.js"></script>
+<script src="ligues.js"></script>
+<script src="articles.js"></script>
+<script src="nav.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, "0"), num = x => parseFloat(String(x).replace(",", ".")) || 0, vir = x => String(x).replace(".", ",");
+  const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()), dt = s => s.split("-").reverse().join("/");
+  const dj = n.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); $("dl").textContent = dj[0].toUpperCase() + dj.slice(1);
+  const J = TOUS(), LG = ["Betclic Élite", ...Object.keys(LIGUES).filter(k => k[0] !== "_").map(k => LIGUES[k].nom)];
+  const rang = {}; Object.entries(CLUBS).forEach(([c, v]) => rang["Betclic Élite|" + c] = v.rank);
+  Object.values(LIGUES).forEach(l => l.classement && Object.values(l.classement).forEach(rs => rs.forEach(r => rang[l.nom + "|" + r[1]] = r[0])));
+  const CK = nom => ({ "Betclic Élite": "elite", "Élite 2": "elite2", NM1: "nm1", Wonderligue: "wonderligue" })[nom] || "elite";
+  const im = u => u ? `<img src="${e(u)}" alt="">` : "<span></span>", ligne = m => `<li><a href="${m[7]}"><b>${e(m[2])}</b> ${m[4] !== null ? `${e(m[3])} <em>${m[4]}-${m[5]}</em> ${e(m[6])}` : `${e(m[3])} contre ${e(m[6])}`}</a></li>`;
+  // dans combien de minutes commence un match d'aujourd'hui (null si passé ou lointain)
+  const enCours = m => { if (m[0] !== auj || m[4] !== null || !m[1]) return false; const [h, mi] = m[1].split(":"), d = (n - new Date(n.getFullYear(), n.getMonth(), n.getDate(), +h, +mi)) / 6e4; return d >= 0 && d <= 150; }; // commencé depuis moins de 2 h 30, score pas encore publié
+  const dans = m => { if (m[0] !== auj || m[4] !== null || !m[1]) return null; const [h, mi] = m[1].split(":"), d = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate(), +h, +mi) - n) / 6e4); return d >= 0 && d <= 120 ? d : null; };
+  const carte = m => { const ok = m[4] !== null, d = dans(m);
+    return `<a class="sb${d !== null ? " soon" : ""}" data-k="${CK(m[2])}" href="${m[7]}"><small>${ok ? "" : `<b class="hr">${m[1]}</b>, `}<strong>${e(m[2])}</strong>${d !== null ? ` <em>dans ${d} min</em>` : ""}${enCours(m) ? ` <em class="enc">en cours</em>` : ""}</small><span class="t${ok && m[4] > m[5] ? " win" : ""}">${im(m[8])}<b>${e(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${ok && m[5] > m[4] ? " win" : ""}">${im(m[9])}<b>${e(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; };
+  const tri = (x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]);
+  let filtre = "";
+
+  function rend() {
+    const F = filtre ? J.filter(m => m[2] === filtre) : J, faits = F.filter(m => m[4] !== null && m[0] <= auj).sort((x, y) => tri(y, x));
+    // favoris : mon équipe et les clubs suivis
+    const mes = [["Betclic Élite", localStorage.getItem("favTeam")], ...JSON.parse(localStorage.getItem("favClubs") || "[]").map(k => k.split("|")).filter(([k]) => LIGUES[k]).map(([k, c]) => [LIGUES[k].nom, c])].filter(([lg, c]) => c && (!filtre || lg === filtre));
+    const fm = mes.flatMap(([lg, c]) => F.filter(m => m[2] === lg && m[4] === null && (m[3] === c || m[6] === c)).sort(tri).slice(0, 2));
+    $("fav-l").innerHTML = fm.map(carte).join(""); $("fav").hidden = !fm.length;
+    // aujourd'hui, ou la prochaine journée de matchs
+    const jour = F.some(m => m[0] === auj) ? auj : F.map(m => m[0]).filter(d => d > auj).sort()[0];
+    $("auj-t").textContent = !jour ? "Aucun match à venir" : jour === auj ? "Aujourd’hui" : "Prochains matchs, " + dt(jour);
+    // à la une : le derby, sinon le premier match du jour (Betclic Élite d'abord)
+    const D0 = DERBYS().liste.filter(({ m }) => !filtre || m[2] === filtre)[0], lst = jour ? F.filter(m => m[0] === jour).sort((x, y) => (y[2] === "Betclic Élite") - (x[2] === "Betclic Élite") || tri(x, y)) : [], um = D0 ? D0.m : lst[0];
+    $("une").innerHTML = um ? `<a class="une" data-k="${CK(um[2])}" href="${um[7]}"><div class="u-t"><small${D0 ? ' class="dbyb"' : ""}>${D0 ? "Derby" : um[0] === auj ? "À l’affiche aujourd’hui" : "Prochain match à l’affiche"}</small><strong>${e(um[2])}</strong></div><div class="u-m"><span>${um[8] ? `<img src="${e(um[8])}" alt="">` : ""}<b>${e(um[3])}</b></span><i>VS</i><span>${um[9] ? `<img src="${e(um[9])}" alt="">` : ""}<b>${e(um[6])}</b></span></div><p>${dt(um[0])}${um[1] ? ", " + um[1] : ""}${D0 ? ", un derby de " + e(REGNOM[D0.r]) : ""}</p></a>` : ""; $("une").hidden = !um;
+    // les meilleurs marqueurs en grand, avec leur photo
+    const st = [], bp = Object.entries(STATS).sort((x, y) => num(y[1].v[1]) - num(x[1].v[1]))[0];
+    if (bp && (!filtre || filtre === "Betclic Élite")) st.push(["elite", "Betclic Élite", bp[1].n, bp[1].t, bp[1].v[1], PHOTOS[bp[0]], "joueur.html?p=" + bp[0]]);
+    Object.entries(LIGUES).forEach(([k, l]) => { if (k[0] === "_" || (filtre && l.nom !== filtre)) return; const j = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[5] - x[5])[0];
+      if (j) st.push([k, l.nom, j[0], j[3], vir(j[5]), (l.hd && l.hd[j[0]]) || j[8], "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0])]); });
+    $("stars-l").innerHTML = st.map(([k, lg, nom, c, p, ph, u]) => `<a class="star" data-k="${k}" href="${u}">${ph ? `<img src="${e(ph)}" alt="">` : ""}<div><small>${e(lg)}</small><b>${e(nom)}</b><span>${e(c)}</span><strong>${p} <small>pts</small></strong></div></a>`).join(""); $("stars").hidden = !st.length;
+    const matchsDuJour = jour ? F.filter(m => m[0] === jour).sort(tri) : [], enDirect = matchsDuJour.filter(enCours);
+    $("en-direct-l").innerHTML = enDirect.map(carte).join(""); $("en-direct").hidden = !enDirect.length;
+    $("auj-l").innerHTML = matchsDuJour.filter(m => !enCours(m)).map(carte).join("");
+    // derbys : bandeau créé pour chacun
+    const D = DERBYS(), dl = D.liste.filter(({ m }) => (!filtre || m[2] === filtre) && !(D0 && m === D0.m)); // le premier derby est déjà à la une
+    $("dby-t").textContent = (D.jour === auj ? "Derby du jour" : "Prochain derby, " + (D.jour ? dt(D.jour) : "")) + (dl.length > 1 ? "s" : "");
+    $("dby-l").innerHTML = dl.map(({ m, r }) => `<a class="dbyc" href="article.html?id=derby-${D.liste.findIndex(x => x.m === m)}">${DERBYIMG(m, r)}<div><small><b>${e(m[2])}</b>, ${dt(m[0])}${m[1] ? " " + m[1] : ""}</small><h4>${e(m[3])} contre ${e(m[6])}</h4><p>Un derby de ${e(REGNOM[r])}.</p></div></a>`).join(""); $("dby").hidden = !dl.length;
+    // articles
+    const ar = ARTICLES().filter(a => !/^(derby|marq|tete|suivre)-/.test(a.id) && (!filtre || a.lg === filtre)).slice(0, 6);
+    $("arts").innerHTML = ar.map(CARTE).join(""); $("art-s").querySelector("h3").hidden = !ar.length;
+    // infos du jour
+    const inf = [];
+    F.filter(m => m[0] === jour).forEach(m => { const [, , lg, a, , , b, u] = m, pa = rang[lg + "|" + a], pb = rang[lg + "|" + b];
+      if (pa && pb && pa <= 4 && pb <= 4) inf.push([1, u, "Choc au sommet", `${a} (${pa}e) contre ${b} (${pb}e)`, lg]);
+      else if (pa === 1 || pb === 1) inf.push([2, u, "Le leader en jeu", `${pa === 1 ? a : b} contre ${pa === 1 ? b : a}`, lg]); });
+    $("inf-l").innerHTML = inf.sort((x, y) => x[0] - y[0]).slice(0, 10).map(([, u, t, x, lg]) => `<a class="sb" data-k="${CK(lg)}" href="${u}"><small><strong>${t}</strong>, ${e(lg)}</small><span class="t win">${im("")}<b>${e(x)}</b></span></a>`).join(""); $("inf").hidden = !inf.length;
+    // derniers résultats
+    $("res").innerHTML = faits.slice(0, 12).map(carte).join("");
+    // en tête des classements
+    const tete = [], bilan = t => { let v = 0, d = 0; MATCHS.forEach(m => { if (m[2] === t) m[3] > m[4] ? v++ : d++; else if (m[5] === t) m[4] > m[3] ? v++ : d++; }); return v + "-" + d; };
+    const c1 = Object.keys(CLUBS).find(c => CLUBS[c].rank === 1);
+    if (c1) tete.push(["Betclic Élite", c1, bilan(c1), "equipe.html?team=" + encodeURIComponent(c1), LOGOS[c1] ? "logos/" + LOGOS[c1] : ""]);
+    Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && Object.entries(l.classement).forEach(([p, rs]) => { const r = rs[0]; tete.push([l.nom + (Object.keys(l.classement).length > 1 ? ", " + p.replace(/ (\w)$/, (_, c) => " " + c.toUpperCase()) : ""), r[1], r[4] + "-" + r[5], "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(r[1]), (l.logos || {})[r[1]] || ""]); }));
+    $("tete").innerHTML = tete.filter(t => !filtre || t[0].startsWith(filtre)).map(([lg, c, b, u, lo]) => `<a class="sb" data-k="${CK(lg.split(",")[0])}" href="${u}"><small><strong>${e(lg)}</strong>, 1er</small><span class="t win">${im(lo)}<b>${e(c)}</b><i>${b}</i></span></a>`).join("");
+    // meilleurs marqueurs, passeurs, rebondeurs
+    const top = (id, bi, lj, unite) => { const out = [], bp = Object.entries(STATS).sort((x, y) => num(y[1].v[bi]) - num(x[1].v[bi]))[0];
+      if (bp && (!filtre || filtre === "Betclic Élite")) out.push(["Betclic Élite", bp[1].n, bp[1].t, bp[1].v[bi], "joueur.html?p=" + bp[0], PHOTOS[bp[0]]]);
+      Object.entries(LIGUES).forEach(([k, l]) => { if (k[0] === "_" || (filtre && l.nom !== filtre)) return; const j = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[lj] - x[lj])[0];
+        if (j) out.push([l.nom, j[0], j[3], vir(j[lj]), "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0]), j[8]]); });
+      $(id).innerHTML = out.map(([lg, nom, c, p, u, ph]) => `<a class="sb" data-k="${CK(lg)}" href="${u}"><small><strong>${e(lg)}</strong></small><span class="t win">${im(ph)}<b>${e(nom)}</b><i>${p}</i></span><span class="t">${im("")}<b>${e(c)}</b><i>${unite}</i></span></a>`).join(""); };
+    top("pass", 3, 7, "passes"); top("reb", 2, 6, "rebonds");
+  }
+
+  // filtre par ligue
+  $("flt").innerHTML = ["Toutes les ligues", ...LG].map((t, k) => `<button type="button" class="btn${k ? "" : " p"}" data-k="${({ "Betclic Élite": "elite", "Élite 2": "elite2", NM1: "nm1", Wonderligue: "wonderligue" })[t] || ""}" data-l="${k ? e(t) : ""}">${e(t)}</button>`).join("");
+  $("flt").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; filtre = b.dataset.l; $("flt").querySelectorAll("button").forEach(x => x.classList.toggle("p", x === b)); rend(); };
+  rend();
+  setInterval(rend, 6e4); // « dans X min » et « en cours » restent à jour
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LNB-basket — le basket français</title>
 <meta name="description" content="Betclic Élite, Élite 2, NM1 et Wonderligue : les résultats, les classements et les matchs du jour.">
 <meta property="og:type" content="website">
