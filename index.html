@@ -10,6 +10,7 @@
 <body>
 <main class="jr">
   <p class="dateline" id="dl"></p>
+  <section class="arts-s"><h3>Les articles</h3><div class="arts" id="arts"></div></section>
   <div class="cols">
     <div class="col">
       <article id="une" hidden><small id="une-l"></small><h2 id="une-t"></h2><p id="une-p"></p></article>
@@ -25,12 +26,15 @@
     </div>
   </div>
 </main>
+<script src="photos.js"></script>
+<script src="articles.js"></script>
 <script src="data.js"></script>
 <script src="stats.js"></script>
 <script src="ligues.js"></script>
 <script src="nav.js"></script>
 <script>
 (() => {
+  document.getElementById("arts").innerHTML = ARTICLES();
   const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, "0"), num = x => parseFloat(String(x).replace(",", ".")) || 0;
   const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()), dt = s => s.split("-").reverse().join("/");
