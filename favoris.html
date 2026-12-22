@@ -14,6 +14,7 @@
 </main>
 <script src="stats.js"></script>
 <script src="data.js"></script>
+<script src="ligues.js"></script>
 <script src="nav.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -30,7 +31,11 @@ if (CLUBS[ft]) {
     last.map(([j, d, a, as, bs, b]) => `<li class="${(a === ft) === (as > bs) ? "w" : "d"}">J${j}, ${d}, <a href="${mk(a, b)}">${lg(a)}${a} <b>${as} - ${bs}</b> ${lg(b)}${b}</a></li>`).join("") + "</ul>";
 }
 if (fp.length) h += `<h2>Mes joueurs</h2><div class="scorers">` + fp.map(k => { const x = STATS[k]; return `<a href="joueur.html?p=${k}"><b>${x.n}</b><span class="pts">${x.v[1]}</span><small>points par match, ${TEAMS[x.t] || x.t}</small></a>`; }).join("") + "</div>";
-$("out").innerHTML = h || `<p class="lead">Aucun favori pour le moment. Ouvre la page d’une équipe ou d’un joueur et choisis « Définir comme mon équipe » ou « Ajouter aux favoris ».</p><p><a class="btn p" href="clubs.html">Voir les clubs</a> <a class="btn" href="joueurs.html">Voir les joueurs</a></p>`;
+const fc = JSON.parse(localStorage.getItem("favClubs") || "[]").map(k => k.split("|")).filter(([k, c]) => LIGUES[k]);
+fc.forEach(([k, c]) => { const l = LIGUES[k], jo = l.matchs.filter(m => m[3] === c || m[6] === c), fin = jo.filter(m => m[4] !== null).slice(-3).reverse(), nx = jo.filter(m => m[4] === null).slice(0, 3), d = s => s.split("-").reverse().join("/");
+  const li = m => { const ok = m[4] !== null, w = ok && ((m[3] === c) === (m[4] > m[5])); return `<li class="${ok ? (w ? "w" : "d") : "up"}">${d(m[0])}${ok ? "" : " " + m[1]}, ${m[3]} ${ok ? `<b>${m[4]} - ${m[5]}</b>` : "-"} ${m[6]}</li>`; };
+  h += `<h2>Club suivi : <a href="ligue.html?l=${k}&p=club&c=${encodeURIComponent(c)}">${c}</a> <small>${l.nom}</small></h2><h3>Prochains matchs</h3><ul>${nx.map(li).join("") || "<li>Aucun match à venir</li>"}</ul><h3>Derniers résultats</h3><ul>${fin.map(li).join("") || "<li>Aucun résultat</li>"}</ul>`; });
+$("out").innerHTML = h || `<p class="lead">Aucun favori pour le moment. Ouvre la page d’une équipe, d’un club ou d’un joueur et choisis « Définir comme mon équipe » ou « Ajouter aux favoris ».</p><p><a class="btn p" href="clubs.html">Voir les clubs</a> <a class="btn" href="joueurs.html">Voir les joueurs</a></p>`;
 
 </script>
 </body>

@@ -75,7 +75,7 @@ def photo_local(u, dossier, ident):
     if not os.path.exists(f):
         try:
             open(f, "wb").write(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
-            subprocess.run(["sips", "-Z", "240", f], capture_output=True)
+            subprocess.run(["sips", "-Z", "160", f], capture_output=True)
         except Exception:
             return u
     return f
@@ -125,6 +125,14 @@ def elite2():
     for j, a, mid, b, d, mo, y, hr in re.findall(r"J(\d+) \| ([^|\d][^|]*?) \| ((?:\d+ \| - \| \d+)|\d\d:\d\d) \| ([^|\d][^|]*?) \| (\d+) (\w{3}) (\d{4}) \| (\d\d:\d\d)", c):
         sc = re.fullmatch(r"(\d+) \| - \| (\d+)", mid)
         ms.append([f"{y}-{MOIS[mo]:02d}-{int(d):02d}", hr, f"Journée {j}", a.strip(), int(sc.group(1)) if sc else None, int(sc.group(2)) if sc else None, b.strip()])
+    for tid in tids:  # le calendrier général n'affiche que quelques journées : on complète avec la page calendrier de chaque équipe
+        for _ in range(3):
+            _, c = rendu(f"https://lnb.fr/fr/teams/details?tid={tid}&did=2&yid=2026&cid=318&tab=calendar")
+            if "J1 |" in c: break
+        for j, a, mid, b, d, mo, y, hr in re.findall(r"J(\d+) \| ([^|\d][^|]*?) \| ((?:\d+ \| - \| \d+)|\d\d:\d\d) \| ([^|\d][^|]*?) \| (\d+) (\w{3}) (\d{4}) \| (\d\d:\d\d)", c):
+            sc = re.fullmatch(r"(\d+) \| - \| (\d+)", mid)
+            ms.append([f"{y}-{MOIS[mo]:02d}-{int(d):02d}", hr, f"Journée {j}", a.strip(), int(sc.group(1)) if sc else None, int(sc.group(2)) if sc else None, b.strip()])
+    ms = list({(m[2], m[3], m[6]): m for m in ms}.values())  # un match par journée et par affiche
     joueurs = []; clubs_e2 = {}
     for tid in tids:
         for _ in range(3):  # la page se charge parfois trop lentement : on réessaie

@@ -11,12 +11,32 @@
 <main class="tuiles">
   <ul id="comp"></ul>
 </main>
+<main id="auj" hidden><h2 id="auj-t"></h2><div class="sbs" id="auj-l"></div></main>
+<script src="data.js"></script>
+<script src="ligues.js"></script>
 
 
 <script src="nav.js"></script>
 <script>
   const C = [["elite.html", "Betclic Élite", LOGO_LIGUE.elite], ["ligue.html?l=elite2", "Élite 2", LOGO_LIGUE.elite2], ["ligue.html?l=nm1", "NM1", LOGO_LIGUE.nm1], ["ligue.html?l=wonderligue", "Wonderligue", LOGO_LIGUE.wonderligue]];
   comp.innerHTML = C.map(([u, n, g]) => `<li><a href="${u}">${g ? `<img src="${g}" alt="">` : ""}<b>${n}</b></a></li>`).join("");
+
+  // matchs du jour, toutes ligues (à défaut, la prochaine journée de matchs)
+  const J = [], pad = n => String(n).padStart(2, "0"), n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+  const iso = d => { const m = /(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(FR(d)); return m ? [m[3] + "-" + m[2] + "-" + m[1], m[4] || ""] : null; };
+  const bl = t => typeof LOGOS !== "undefined" && LOGOS[t] ? "logos/" + LOGOS[t] : "";
+  MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, as, bs, b, "match.html?m=" + encodeURIComponent(a + "|" + b), bl(a), bl(b)]); });
+  A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, null, null, b, "match.html?m=" + encodeURIComponent(a + "|" + b), bl(a), bl(b)]); });
+  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => J.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier", l.logos[m[3]] || "", l.logos[m[6]] || ""])));
+  const jour = J.some(m => m[0] === auj) ? auj : J.map(m => m[0]).filter(d => d > auj).sort()[0];
+  if (jour) {
+    const e = x => x.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])), im = u => `<img src="${e(u)}" alt="">`;
+    $ = id => document.getElementById(id);
+    $("auj-t").textContent = jour === auj ? "Aujourd’hui" : "Prochains matchs, " + jour.split("-").reverse().join("/");
+    $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(([, h, lg, a, as, bs, b, u, la, lb]) => { const ok = as !== null;
+      return `<a class="sb" href="${u}"><small>${ok ? "" : `<b class="hr">${h}</b>, `}${e(lg)}</small><span class="t${ok && as > bs ? " win" : ""}">${la ? im(la) : "<span></span>"}<b>${e(a)}</b><i>${ok ? as : ""}</i></span><span class="t${ok && bs > as ? " win" : ""}">${lb ? im(lb) : "<span></span>"}<b>${e(b)}</b><i>${ok ? bs : ""}</i></span></a>`; }).join("");
+    $("auj").hidden = false;
+  }
 </script>
 </body>
 </html>

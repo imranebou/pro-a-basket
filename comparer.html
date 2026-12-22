@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comparer deux joueurs, Pro A</title>
-<meta name="description" content="Comparer deux joueurs de la Betclic Élite.">
+<meta name="description" content="Comparer deux joueurs.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -16,16 +16,20 @@
   </div>
   <datalist id="pl"></datalist>
   <div id="out"><p><small>Choisissez deux joueurs dans la liste.</small></p></div>
-  <p><small>En vert : la meilleure valeur (pour balles perdues et fautes, la plus basse). Moyennes par match, saison 2026-2027.</small></p>
+  <p><small>En vert : la meilleure valeur (pour balles perdues et fautes, la plus basse). Moyennes par match, saison 2026-2027. Pour les joueurs des autres ligues, seuls les matchs, points, rebonds et passes sont disponibles.</small></p>
 </main>
 <script src="stats.js"></script>
 <script src="data.js"></script>
 <script src="photos.js"></script>
+<script src="ligues.js"></script>
 <script>
 const TEAMS = {"ASVEL":"LDLC ASVEL","Boulazac":"Boulazac Basket","Bourg":"JL Bourg","Chalon":"Élan Chalon","Cholet":"Cholet Basket","Dijon":"JDA Dijon","Gravelines":"BCM Gravelines-Dunkerque","Le Mans":"Le Mans Sarthe Basket","Limoges":"Limoges CSP","Nancy":"SLUC Nancy","Nanterre":"Nanterre 92","Paris":"Paris Basketball","Pau":"Élan Béarnais","Roanne":"Chorale Roanne","Saint-Quentin":"Saint-Quentin BB","Strasbourg":"SIG Strasbourg"};
 const $ = id => document.getElementById(id);
 const label = x => `${x.n} (${x.t})`;
 const byLabel = {}; Object.entries(STATS).forEach(([k, x]) => { byLabel[label(x)] = k; $("pl").insertAdjacentHTML("beforeend", `<option value="${label(x)}">`); });
+Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.joueurs.forEach(j => { // autres ligues : points, rebonds et passes seulement
+  const x = { n: j[0], t: j[3], v: [j[9] ?? "", j[5], j[6], j[7]], ph: j[8] }, lb = label(x);
+  if (byLabel[lb]) return; STATS["l" + k + "~" + j[0] + "~" + j[3]] = x; byLabel[lb] = "l" + k + "~" + j[0] + "~" + j[3]; $("pl").insertAdjacentHTML("beforeend", `<option value="${lb.replace(/"/g, "&quot;")}">`); }));
 const ini = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
 const num = s => parseFloat(String(s).replace(",", ".").replace("%", "")) || 0;
 const ROWS = [["Matchs joués", 0, 1], ["Minutes", 5, 0], ["Points", 1, 1], ["Rebonds", 2, 1], ["Passes décisives", 3, 1], ["Évaluation", 4, 1], ["% tirs", 8, 1], ["% à 3 pts", 9, 1], ["% lancers francs", 12, 1], ["Interceptions", 13, 1], ["Contres", 15, 1], ["Balles perdues", 18, -1], ["Fautes", 19, -1]];
@@ -33,11 +37,11 @@ function draw() {
   const ka = byLabel[$("a").value], kb = byLabel[$("b").value];
   if (!ka || !kb) return;
   const A = STATS[ka], B = STATS[kb];
-  const av = (k, x) => PHOTOS[k] ? `<img class="av" src="${PHOTOS[k]}" alt="" onerror="this.outerHTML='<div class=ini>${ini(x.n)}</div>'">` : `<div class="ini">${ini(x.n)}</div>`;
+  const av = (k, x) => x.ph ? `<img class="av" src="${x.ph}" alt="" onerror="this.outerHTML='<div class=ini>${ini(x.n)}</div>'">` : PHOTOS[k] ? `<img class="av" src="${PHOTOS[k]}" alt="" onerror="this.outerHTML='<div class=ini>${ini(x.n)}</div>'">` : `<div class="ini">${ini(x.n)}</div>`;
   let wa = 0, wb = 0; ROWS.forEach(([t, i, s]) => { const x = num(A.v[i]), y = num(B.v[i]); if (x !== y && s) (x > y) === (s > 0) ? wa++ : wb++; });
   history.replaceState(null, "", "?a=" + ka + "&b=" + kb);
-  $("out").innerHTML = `<table><tr><th>${av(ka, A)}<a href="joueur.html?p=${ka}">${A.n}</a><br><small>${TEAMS[A.t]}</small></th><th></th><th>${av(kb, B)}<a href="joueur.html?p=${kb}">${B.n}</a><br><small>${TEAMS[B.t]}</small></th></tr><tr><td class="sc ${wa > wb ? "w" : ""}">${wa}</td><td><small>Statistiques gagnées<br>${wa === wb ? "Égalité" : "Meilleur sur le papier : " + (wa > wb ? A.n : B.n)}</small></td><td class="sc ${wb > wa ? "w" : ""}">${wb}</td></tr>` +
-    ROWS.map(([t, i, s]) => { const x = num(A.v[i]), y = num(B.v[i]); const w = x === y ? 0 : (x > y ? 1 : -1) * s;
+  $("out").innerHTML = `<table><tr><th>${av(ka, A)}<a href="joueur.html?p=${ka}">${A.n}</a><br><small>${(TEAMS[A.t]||A.t)}</small></th><th></th><th>${av(kb, B)}<a href="joueur.html?p=${kb}">${B.n}</a><br><small>${(TEAMS[B.t]||B.t)}</small></th></tr><tr><td class="sc ${wa > wb ? "w" : ""}">${wa}</td><td><small>Statistiques gagnées<br>${wa === wb ? "Égalité" : "Meilleur sur le papier : " + (wa > wb ? A.n : B.n)}</small></td><td class="sc ${wb > wa ? "w" : ""}">${wb}</td></tr>` +
+    ROWS.filter(([t, i]) => A.v[i] || B.v[i]).map(([t, i, s]) => { const x = num(A.v[i]), y = num(B.v[i]); const w = x === y ? 0 : (x > y ? 1 : -1) * s;
       return `<tr><td class="${w > 0 ? "best" : ""}">${A.v[i] || "—"}</td><td>${t}</td><td class="${w < 0 ? "best" : ""}">${B.v[i] || "—"}</td></tr>`; }).join("") + "</table>";
 }
 const p = new URLSearchParams(location.search);

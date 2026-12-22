@@ -271,6 +271,9 @@ if __name__ == "__main__":
     import subprocess
     for cmd in ([sys.executable, os.path.join(HERE, "maj_ligues.py")], [os.path.join(HERE, "publier.sh")]):
         try:
-            subprocess.run(cmd, cwd=HERE, timeout=1800)
+            r = subprocess.run(cmd, cwd=HERE, timeout=1800)
+            if r.returncode: raise RuntimeError("code %d" % r.returncode)
         except Exception as e:
             print("Échec :", cmd[-1], e)
+            # prévient sur l'écran du Mac : sinon l'échec n'est visible que dans maj.log
+            subprocess.run(["osascript", "-e", 'display notification "La mise à jour du site a échoué (voir maj.log)" with title "Pro A"'])

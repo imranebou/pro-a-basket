@@ -36,8 +36,13 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   lab();
   d.getElementById("tg").onclick = () => { localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light"); lab(); };
   const f = d.createElement("footer"); f.className = "site";
-  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/betclic.png" alt="Betclic"><img class="inetum" src="logos/inetum.svg" alt="Inetum"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</nav><small>Site indépendant, non affilié à la LNB. Données mises à jour le <span id="ft-mj"></span>. Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
+  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/betclic.png" alt="Betclic"><img class="inetum" src="logos/inetum.svg" alt="Inetum"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}<a href="#" id="sh">Partager cette page</a></nav><small>Site indépendant, non affilié à la LNB. Données mises à jour le <span id="ft-mj"></span>. Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
   d.body.append(f);
+  d.getElementById("sh").onclick = e => { e.preventDefault(); const t = d.title, u = location.href, a = e.target;
+    navigator.share ? navigator.share({ title: t, url: u }).catch(() => {}) : navigator.clipboard.writeText(u).then(() => { a.textContent = "Lien copié"; setTimeout(() => a.textContent = "Partager cette page", 2000); }); };
+  // ICS("titre", "AAAA-MM-JJ", "hh:mm", "lieu") : fichier .ics à ouvrir dans l'agenda du téléphone
+  window.ICS = (t, j, h, lieu) => { const s = new Date(j + "T" + h), z = x => x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0") + "T" + String(x.getHours()).padStart(2, "0") + String(x.getMinutes()).padStart(2, "0") + "00", e = new Date(+s + 72e5);
+    const a = document.createElement("a"); a.download = "match.ics"; a.href = URL.createObjectURL(new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:" + z(s) + t.length + "@probasket\r\nDTSTAMP:" + z(new Date()) + "\r\nDTSTART:" + z(s) + "\r\nDTEND:" + z(e) + "\r\nSUMMARY:" + t + "\r\nLOCATION:" + (lieu || "") + "\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"], { type: "text/calendar" })); a.click(); };
   d.getElementById("ft-mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
   // transition de page : un rideau rouge (liseré bleu) balaie l'écran quand on change d'onglet
   const w = d.createElement("div"); w.id = "wipe"; d.body.append(w);

@@ -109,6 +109,10 @@
   if (pg === "club") {
     const c = qs.get("c") || "", b = bil(c);
     document.title = c + ", " + l.nom; $("cn").innerHTML = (l.logos[c] ? `<img class="lgl" src="${esc(l.logos[c])}" alt="">` : "") + esc(c);
+    const FK = cle + "|" + c, FC = () => JSON.parse(localStorage.getItem("favClubs") || "[]");
+    $("cn").insertAdjacentHTML("afterend", `<p><button type="button" class="btn" id="fv"></button></p>`);
+    const fv = () => $("fv").textContent = FC().includes(FK) ? "Dans mes favoris (retirer)" : "Ajouter aux favoris";
+    $("fv").onclick = () => { const x = FC(), i = x.indexOf(FK); i < 0 ? x.push(FK) : x.splice(i, 1); localStorage.setItem("favClubs", JSON.stringify(x)); fv(); }; fv();
     $("cf").innerHTML = [[b[0] || "-", "au classement"], [b[4] + "-" + b[5], "victoires-défaites"], [b[6] > 0 ? "+" + b[6] : b[6], "différence de points"], [l.joueurs.filter(j => j[3] === c).length, "joueurs"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
     const f = (l.clubs || {})[c] || (l.clubs && Object.entries(l.clubs).find(([n]) => n.toLowerCase() === c.toLowerCase()) || [])[1] || {};
     $("ci").innerHTML = [f.adresse ? ["Salle et adresse", `${esc(f.adresse)} <small><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.adresse)}" target="_blank" rel="noopener">voir sur Google Maps</a></small>`] : null,
@@ -123,7 +127,7 @@
     $("cm").innerHTML = l.matchs.filter(m => m[3] === c || m[6] === c).map(sb).join("") || "<p>Aucun match</p>";
   }
   document.querySelectorAll("section[data-p]").forEach(x => x.hidden = !x.dataset.p.split(" ").includes(pg));
-  $("src").textContent = "Données mises à jour le " + LIGUES._maj + (e2 ? ". Pour l'Élite 2, le calendrier couvre seulement les journées en cours." : ".");
+  $("src").textContent = "Données mises à jour le " + LIGUES._maj + ".";
 </script>
 </body>
 </html>
