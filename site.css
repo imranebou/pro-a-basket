@@ -284,3 +284,9 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
 .bc a { border: 0; display: inline-block; }
 .sb a.t { text-decoration: none; }
 #nav .comps > a.home { font: 500 var(--text-sm)/1 var(--font-body); text-transform: none; letter-spacing: 0; background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+#nav form.sr { margin-left: auto; }
+#nav form.sr input { width: 14rem; max-width: 100%; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); }
+#nav form.sr + button { margin-left: 0; }
+#nav form.sr { display: flex; align-items: center; gap: var(--space-xs); }
+#nav form.sr button.lp { margin: 0; padding: var(--space-xs); display: grid; place-items: center; }
+#nav form.sr + button { margin-left: 0; }

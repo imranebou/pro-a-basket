@@ -22,20 +22,20 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   if (here === "index.html") { here = ""; P = []; M = []; } // accueil du site : pas d'onglets de section
   if (here === "ligue.html") { // page d'une autre ligue : ses propres onglets
     const k = new URLSearchParams(location.search).get("l") || "nm1", p = new URLSearchParams(location.search).get("p") || "accueil";
-    P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"], ["joueurs", "Joueurs"], ["equipes", "Clubs"]].map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]);
+    P = [["accueil", "Accueil"], ["calendrier", "Calendrier"], ["classement", "Classement"], ["joueurs", "Joueurs"], ["equipes", "Clubs"]].map(([x, t]) => [`ligue.html?l=${k}&p=${x}`, t]).concat([["recherche.html", "Recherche"]]);
     M = []; here = `ligue.html?l=${k}&p=${p}`;
   }
   const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : here === "" ? "" : "elite";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<div class="comps">${here === "" ? "" : `<a class="home" href="index.html">Retour à l’accueil</a>`}${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}><img src="${LOGO_LIGUE[k]}" alt="">${t}</a>` ).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
+  nav.innerHTML = `<div class="comps">${here === "" ? "" : `<a class="home" href="index.html">Retour à l’accueil</a>`}${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}><img src="${LOGO_LIGUE[k]}" alt="">${t}</a>` ).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<form class="sr" action="recherche.html"><input name="q" type="search" placeholder="Joueur, coach, club" aria-label="Rechercher un joueur, un coach, un club"><button class="lp" type="submit" aria-label="Lancer la recherche"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg></button></form><button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { nav.querySelectorAll("details").forEach(x => { if (!x.contains(e.target)) x.open = false; }); });
   d.body.prepend(nav);
   const lab = () => d.getElementById("tg").textContent = root.classList.contains("dark") ? "Mode clair" : "Mode sombre";
   lab();
   d.getElementById("tg").onclick = () => { localStorage.setItem("theme", root.classList.toggle("dark") ? "dark" : "light"); lab(); };
   const f = d.createElement("footer"); f.className = "site";
-  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/ligue.svg" alt="Betclic Élite"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}<a href="https://lnb.fr" target="_blank" rel="noopener">lnb.fr</a><a href="https://basketguru.fr" target="_blank" rel="noopener">basketguru.fr</a></nav><small>Site indépendant, non affilié à la LNB. Données : basketguru.fr (mise à jour <span id="ft-mj"></span>). Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
+  f.innerHTML = `<div class="in"><div class="mark"><img src="logos/betclic.png" alt="Betclic"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}</nav><small>Site indépendant, non affilié à la LNB. Données mises à jour le <span id="ft-mj"></span>. Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
   d.body.append(f);
   d.getElementById("ft-mj").textContent = typeof LAST_UPDATE === "undefined" ? "—" : LAST_UPDATE;
   // transition de page : un rideau rouge (liseré bleu) balaie l'écran quand on change d'onglet
