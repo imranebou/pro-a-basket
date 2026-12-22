@@ -166,7 +166,8 @@ def europe(code):
         if tag(g, "played") == "true": scores[tag(g, "gamecode")] = (int(tag(g, "homescore")), int(tag(g, "awayscore")))
     clubs = {}
     for c in re.findall(r"<club .*?</club>", get(api + "teams?seasoncode=" + saison), re.S):
-        clubs[html.unescape(tag(c, "name"))] = [html.unescape(tag(c, "countryname")), tag(c, "website"), tag(c, "ticketsurl")]
+        ar = re.search(r'<arena name="([^"]*)"', c)
+        clubs[html.unescape(tag(c, "name"))] = {"adresse": ((html.unescape(ar.group(1)).title() + ", ") if ar else "") + html.unescape(tag(c, "clubaddress")), "tel": "", "staff": [], "url": tag(c, "website"), "billetterie": tag(c, "ticketsurl"), "pays": html.unescape(tag(c, "countryname"))}
     matchs = []
     for it in re.findall(r"<item>.*?</item>", sch, re.S):
         d = datetime.strptime(tag(it, "date"), "%b %d, %Y")

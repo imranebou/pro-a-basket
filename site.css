@@ -261,8 +261,6 @@ body > header.e2 img { width: auto; height: 120px; max-width: 100%; background: 
 #nav .comps > a { display: inline-flex; align-items: center; gap: var(--space-xs); }
 #nav .comps > a img, img.lgl { height: 24px; width: auto; max-width: 56px; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-2xs); }
 img.lgl { height: 40px; max-width: 80px; margin-right: var(--space-sm); vertical-align: middle; }
-#comp a { display: flex; align-items: center; }
-#comp img.lgl { width: 80px; flex: none; }
 /* cartes de score */
 .sbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--space-md); margin-top: var(--space-md); }
 .sb { display: grid; gap: var(--space-xs); padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); text-decoration: none; transition: border-color var(--dur-micro) var(--ease-out); }
@@ -297,3 +295,14 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
   #nav form.sr input { flex: 1; width: auto; }
   .sheet table, main table { display: block; overflow-x: auto; }
 }
+/* accueil : grandes tuiles des compétitions */
+.tuiles { max-width: var(--container); margin: 0 auto; padding: var(--space-xl) var(--gutter); }
+.tuiles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
+.tuiles li { background: none; padding: 0; border: 0; }
+.tuiles a { display: grid; place-items: center; align-content: center; gap: var(--space-md); min-height: 15rem; padding: var(--space-lg); border: var(--rule-bar) solid var(--color-rule-2); border-radius: var(--radius-card); text-decoration: none; text-align: center; transition: border-color var(--dur-short) var(--ease-out); }
+.tuiles a:hover, .tuiles a:focus-visible { border-color: var(--color-accent-deep); }
+.tuiles img { height: 9rem; width: 100%; max-width: 16rem; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-sm); }
+.tuiles b { font: var(--display-weight) var(--text-3xl)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); }
+@media (max-width: 56rem) { .tuiles ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 34rem) { .tuiles ul { grid-template-columns: minmax(0, 1fr); } .tuiles a { min-height: 11rem; } .tuiles img { height: 6rem; } }
+.club b { padding-right: 2.5rem; }

@@ -40,7 +40,7 @@
 <script src="ligues.js"></script>
 <script src="nav.js"></script>
 <script>
-  const INFO = { nm1: "Nationale masculine 1, troisième division du basket français.", elite2: "Deuxième division du basket français.", wonderligue: "Le championnat de France féminin de basket." };
+  const INFO = { nm1: "Nationale masculine 1, troisième division du basket français.", elite2: "Deuxième division du basket français.", euroleague: "La plus haute compétition européenne de clubs.", eurocup: "La deuxième compétition européenne de clubs.", wonderligue: "Le championnat de France féminin de basket." };
   const qs = new URLSearchParams(location.search), cle = qs.get("l");
   const l = LIGUES[cle] || LIGUES.nm1, k = LIGUES[cle] ? cle : "nm1", pg = qs.get("p") || "accueil";
   const e2 = k === "elite2", $ = id => document.getElementById(id);
@@ -49,17 +49,17 @@
   const jl = j => url("joueur", "&n=" + encodeURIComponent(j[0]) + "&c=" + encodeURIComponent(j[3]));
   const dt = s => s.split("-").reverse().join("/");
   document.title = l.nom + ", Pro A"; $("t").textContent = l.nom; $("d").textContent = INFO[k];
-  $("lg").src = LOGO_LIGUE[k]; $("lg").alt = l.nom; $("lg").hidden = false;
+  if (LOGO_LIGUE[k]) { $("lg").src = LOGO_LIGUE[k]; $("lg").alt = l.nom; $("lg").hidden = false; }
   $("lcl").href = url("classement"); $("ljo").href = url("joueurs"); $("lca").href = url("calendrier");
 
   const rows = Object.values(l.classement).flat(), jou = l.matchs.filter(m => m[4] !== null), av = l.matchs.filter(m => m[4] === null);
-  const logo = c => l.logos[c] ? `<img src="${esc(l.logos[c])}" alt="" loading="lazy">` : `<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`;
+  const logo = c => l.logos[c] ? `<img src="${esc(l.logos[c])}" alt="" loading="lazy">` : Object.keys(l.logos).length ? `<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">` : "<span></span>";
   const bil = c => rows.find(r => r[1] === c) || [0, c, null, 0, 0, 0, 0];
 
   // chiffres de la ligue, calculés depuis les matchs joués
   const pts = jou.reduce((s, m) => s + m[4] + m[5], 0);
   const mj = Math.round(rows.reduce((s, r) => s + r[3], 0) / 2);
-  $("figs").innerHTML = [[rows.length, "clubs"], [mj, "matchs joués"], e2 ? [Math.max(...rows.map(r => r[3])), "journées jouées"] : [jou.length ? (pts / (2 * jou.length)).toFixed(1).replace(".", ",") : "0", "points par équipe et par match"], [l.joueurs.length, "joueurs suivis"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+  $("figs").innerHTML = [[rows.length, "clubs"], [mj, "matchs joués"], e2 ? [Math.max(...rows.map(r => r[3])), "journées jouées"] : [jou.length ? (pts / (2 * jou.length)).toFixed(1).replace(".", ",") : "0", "points par équipe et par match"], l.joueurs.length ? [l.joueurs.length, "joueurs suivis"] : [Math.max(...rows.map(r => r[3])), "journées jouées"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
 
   // clubs (ordre du classement)
   $("cl").innerHTML = Object.entries(l.classement).map(([p, rs]) => rs.map(r => `<a class="club" href="${club(r[1])}">${logo(r[1])}<span class="rk">${r[0]}</span><b>${esc(r[1])}</b><span>${Object.keys(l.classement).length > 1 ? poule(p) : l.nom}</span><em>${r[4]}V ${r[5]}D</em></a>`).join("")).join("");
@@ -71,6 +71,7 @@
   $("sc").innerHTML = ld.slice(0, 5).map(([n, v]) => { const [nm, cb] = n.split("|"); const nom = nm.trim(), c = cb || club_de[nom] || "";
     return `<a href="${par[nom.toLowerCase()] ? jl(par[nom.toLowerCase()]) : url("joueurs", "&q=" + encodeURIComponent(nom))}"><div class="ph">${par[nom.toLowerCase()] && par[nom.toLowerCase()][8] ? `<img class="pp" src="${esc(par[nom.toLowerCase()][8])}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ini>${esc(nom.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>'">` : `<div class="ini">${esc(nom.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>`}</div><b>${esc(nom)}</b><span class="pts">${v}</span><small>points par match, ${esc(c)}</small></a>`; }).join("");
 
+  if (!ld.length) $("sc").closest("section").remove();
   // prochains matchs
   $("nx").innerHTML = av.slice(0, 3).map(m => `<a href="${club(m[3])}"><span class="t">${dt(m[0])} ${m[1]}</span><b>${esc(m[3])} – ${esc(m[6])}</b><small>${esc(m[2])}</small></a>`).join("") || "<p>Aucun match à venir</p>";
 
