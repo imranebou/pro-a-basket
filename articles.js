@@ -35,9 +35,34 @@
   const photo = (u, nom, pt) => u ? `<img class="ph${pt ? " pt" : ""}" src="${e(u)}" alt="${e(nom)}" onerror="this.remove()">` : "";
   const logos = (...ls) => `<div class="lg">${ls.filter(Boolean).map(u => `<img src="${e(u)}" alt="">`).join("")}</div>`;
 
+  let RN; const DEP = { IDF: "75 77 78 91 92 93 94 95", HDF: "02 59 60 62 80", NOR: "14 27 50 61 76", BRE: "22 29 35 56", PDL: "44 49 53 72 85", CVL: "18 28 36 37 41 45", BFC: "21 25 39 58 70 71 89 90", GES: "08 10 51 52 54 55 57 67 68 88", NAQ: "16 17 19 23 24 33 40 47 64 79 86 87", OCC: "09 11 12 30 31 32 34 46 48 65 66 81 82", ARA: "01 03 07 15 26 38 42 43 63 69 73 74", PACA: "04 05 06 13 83 84", COR: "20" };
+  window.REGNOM = RN = { IDF: "Île-de-France", HDF: "Hauts-de-France", NOR: "Normandie", BRE: "Bretagne", PDL: "Pays de la Loire", CVL: "Centre-Val de Loire", BFC: "Bourgogne-Franche-Comté", GES: "Grand Est", NAQ: "Nouvelle-Aquitaine", OCC: "Occitanie", ARA: "Auvergne-Rhône-Alpes", PACA: "Provence-Alpes-Côte d’Azur", COR: "Corse" };
+  const DR = {}; Object.entries(DEP).forEach(([r, ds]) => ds.split(" ").forEach(d => DR[d] = r));
+  // clubs sans adresse dans les données : région à la main (ville du club)
+  const REG = { "Paris Basketball": "IDF", "Nanterre 92": "IDF", "Le Mans Sarthe Basket": "PDL", "LDLC ASVEL": "ARA", "JDA Dijon": "BFC", "Chorale Roanne": "ARA", "SIG Strasbourg": "GES", "Cholet Basket": "PDL", "Élan Chalon": "BFC", "SLUC Nancy": "GES", "Boulazac Basket": "NAQ", "JL Bourg": "ARA", "Saint-Quentin BB": "HDF", "Élan Béarnais": "NAQ", "BCM Gravelines-Dunkerque": "HDF", "Limoges CSP": "NAQ",
+    "Orléans": "CVL", "Antibes": "PACA", "Nantes": "PDL", "Hyères-Toulon": "PACA", "Blois": "CVL", "Denain": "HDF", "Châlons-Reims": "GES", "Quimper": "BRE", "Poitiers": "NAQ", "Vichy": "ARA", "Levallois": "IDF", "Rouen": "NOR", "Evreux": "NOR", "Caen": "NOR", "SCABB Saint-Étienne Métropole": "ARA", "Aix-Maurienne": "ARA", "Le Havre": "NOR", "Fos-sur-Mer": "PACA", "La Rochelle": "NAQ", "Gries-Souffel": "GES",
+    "Tours": "CVL", "Val de Seine": "IDF", "Salon-De-Provence": "PACA", "Laval": "PDL", "Pôle France": "IDF", "Fougères": "BRE" };
+  window.REGION = (lg, c) => { if (REG[c]) return REG[c]; const f = Object.values(LIGUES).map(l => l.clubs && l.clubs[c]).find(x => x && x.adresse), cp = f && /\b(\d{5})\b/.exec(f.adresse); return cp ? DR[cp[1].slice(0, 2)] : null; };
+
+  // derbys : même région. Aujourd'hui, ou à défaut la prochaine journée de matchs qui en compte
+  window.DERBYS = () => { const auj = aujourdhui(), up = TOUS().filter(m => m[4] === null && m[0] >= auj).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]));
+    const d = up.map(m => [m, REGION(m[2], m[3]), REGION(m[2], m[6])]).filter(([, x, y]) => x && x === y); if (!d.length) return { jour: null, liste: [] };
+    return { jour: d[0][0][0], liste: d.filter(([m]) => m[0] === d[0][0][0]).map(([m, r]) => ({ m, r })) }; };
+  // image créée : bandeau bleu et rouge, les deux logos face à face
+  const derbyImg = (m, r) => `<svg class="dby" viewBox="0 0 640 320" role="img" aria-label="Derby ${e(m[3])} contre ${e(m[6])}"><rect width="640" height="320" style="fill:var(--color-accent-deep)"/><polygon points="0,0 400,0 240,320 0,320" style="fill:var(--color-blue)"/>
+    <text x="320" y="66" text-anchor="middle" style="fill:var(--color-accent-ink);font:700 64px var(--font-display);text-transform:uppercase">Derby</text>
+    <rect x="50" y="100" width="170" height="150" rx="12" style="fill:var(--color-tile)"/><rect x="420" y="100" width="170" height="150" rx="12" style="fill:var(--color-tile)"/>
+    ${m[8] ? `<image href="${e(m[8])}" x="62" y="108" width="146" height="134" preserveAspectRatio="xMidYMid meet"/>` : ""}${m[9] ? `<image href="${e(m[9])}" x="432" y="108" width="146" height="134" preserveAspectRatio="xMidYMid meet"/>` : ""}
+    <text x="320" y="196" text-anchor="middle" style="fill:var(--color-accent-ink);font:700 44px var(--font-display)">VS</text>
+    <text x="320" y="294" text-anchor="middle" style="fill:var(--color-accent-ink);font:500 24px var(--font-body, sans-serif)">${e(RN[r] || "")}</text></svg>`;
+  window.DERBYIMG = derbyImg;
+
   window.ARTICLES = () => {
     const out = [], A = (id, lg, titre, texte, url, img, corps) => out.push({ id, lg, titre, texte, url, img, corps: corps || "" });
     const F = faits();
+    // derbys d'abord, avec une image créée
+    DERBYS().liste.forEach(({ m, r }, n) => A("derby-" + n, m[2], `Derby : ${m[3]} – ${m[6]}`, `${m[3]} et ${m[6]} se retrouvent le ${dt(m[0])}${m[1] ? " à " + m[1] : ""}, deux clubs de ${RN[r]}, en ${m[2]}.`, m[7], derbyImg(m, r),
+      `<p>${e(m[3])} est ${rang[m[2] + "|" + m[3]] || "?"}e du classement, ${e(m[6])} ${rang[m[2] + "|" + m[6]] || "?"}e.</p>` + club(m[2], m[3]) + club(m[2], m[6])));
 
     // Betclic Élite : meilleur marqueur
     const [bk, bp] = Object.entries(STATS).sort((x, y) => num(y[1].v[1]) - num(x[1].v[1]))[0] || [];
@@ -71,7 +96,7 @@
     Object.entries(LIGUES).forEach(([k, l]) => {
       if (k[0] === "_") return;
       const js = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[5] - x[5]), j = js[0], r = Object.values(l.classement)[0][0];
-      if (j) A("marq-" + k, l.nom, `${j[0]} domine les marqueurs`, `${j[0]} (${j[3]}) tourne à ${vir(j[5])} points, ${vir(j[6])} rebonds et ${vir(j[7])} passes décisives par match.${j[9] ? ` Matchs joués : ${j[9]}.` : ""} En tête du classement : ${r[1]} (${r[4]} V, ${r[5]} D).`, "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0]), photo(j[8], j[0], 1),
+      if (j) A("marq-" + k, l.nom, `${j[0]} domine les marqueurs`, `${j[0]} (${j[3]}) tourne à ${vir(j[5])} points, ${vir(j[6])} rebonds et ${vir(j[7])} passes décisives par match.${j[9] ? ` Matchs joués : ${j[9]}.` : ""} En tête du classement : ${r[1]} (${r[4]} V, ${r[5]} D).`, "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0]), photo((l.hd && l.hd[j[0]]) || j[8], j[0], 1),
         `<p>${j[2] ? "Taille : " + e(j[2]) + ". " : ""}${j[4] ? "Poste ou nationalité : " + e(j[4]) + "." : ""}</p><h3>Les meilleurs marqueurs de la ligue</h3><ol>${js.slice(0, 5).map(x => `<li>${e(x[0])} (${e(x[3])}), ${vir(x[5])} points</li>`).join("")}</ol>` + club(l.nom, j[3]));
       // plus longue série en cours
       const eq = Object.values(l.classement).flat().map(x => x[1]).map(c => [c, ...serie(l.nom, c)]).sort((x, y) => y[1] - x[1])[0];

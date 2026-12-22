@@ -28,7 +28,7 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : here === "" ? "" : "elite";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<div class="comps">${here === "" ? `<b class="ah">Accueil</b>` : `<a class="home" href="index.html">Retour à l’accueil</a>`}${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${LOGO_LIGUE[k] ? `<img src="${LOGO_LIGUE[k]}" alt="">` : ""}${t}</a>` ).join("")}</div><div class="tabs">` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `</div>` + `<form class="sr" action="recherche.html"><input name="q" type="search" placeholder="Joueur, coach, club" aria-label="Rechercher un joueur, un coach, un club"><button class="lp" type="submit" aria-label="Lancer la recherche"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg></button></form><button id="tg" type="button"></button>`;
+  nav.innerHTML = `<div class="comps">${here === "" ? `<b class="ah">Accueil</b>` : `<a class="home" href="index.html">Retour à l’accueil</a>`}${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${LOGO_LIGUE[k] ? `<img src="${LOGO_LIGUE[k]}" alt="">` : ""}${t}</a>` ).join("")}</div><div class="tabs">` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `</div>` + `<form class="sr" action="recherche.html"><input name="q" type="search" list="sg" autocomplete="off" placeholder="Joueur, coach, club" aria-label="Rechercher un joueur, un coach, un club"><datalist id="sg"></datalist><button class="lp" type="submit" aria-label="Lancer la recherche"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg></button></form><button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { nav.querySelectorAll("details").forEach(x => { if (!x.contains(e.target)) x.open = false; }); });
   d.body.prepend(nav);
   const cur = nav.querySelector(".comps > a[aria-current]"); if (cur) nav.querySelector(".comps").scrollLeft = cur.offsetLeft - 16; // mobile : l'onglet actif reste visible
@@ -38,6 +38,18 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   const f = d.createElement("footer"); f.className = "site";
   f.innerHTML = `<div class="in"><div class="mark"><img src="logos/betclic.png" alt="Betclic"><img class="inetum" src="logos/inetum.svg" alt="Inetum"></div><nav>${L.map(([u, t]) => `<a href="${u}">${t}</a>`).join("")}<a href="#" id="sh">Partager cette page</a></nav><small>Site indépendant, non affilié à la LNB. Données mises à jour le <span id="ft-mj"></span>. Logos, photos et marques : propriété de leurs ayants droit, usage personnel.</small></div>`;
   d.body.append(f);
+  // suggestions de recherche : les données sont chargées au premier clic dans le champ
+  const sr = d.querySelector("#nav form.sr input");
+  sr.addEventListener("focus", async () => {
+    if (sr.dataset.ok) return; sr.dataset.ok = 1;
+    const load = u => new Promise(r => { const s = d.createElement("script"); s.src = u; s.onload = s.onerror = r; d.head.append(s); });
+    if (typeof CLUBS === "undefined") await load("data.js"); if (typeof STATS === "undefined") await load("stats.js"); if (typeof LIGUES === "undefined") await load("ligues.js");
+    const noms = new Set();
+    if (typeof CLUBS !== "undefined") Object.keys(CLUBS).forEach(c => noms.add(c));
+    if (typeof STATS !== "undefined") Object.values(STATS).forEach(x => noms.add(x.n));
+    if (typeof LIGUES !== "undefined") Object.values(LIGUES).forEach(l => l.classement && (Object.values(l.classement).flat().forEach(r => noms.add(r[1])), l.joueurs.forEach(j => noms.add(j[0]))));
+    d.getElementById("sg").replaceChildren(...[...noms].sort().map(v => { const o = d.createElement("option"); o.value = v; return o; }));
+  });
   d.getElementById("sh").onclick = e => { e.preventDefault(); const t = d.title, u = location.href, a = e.target;
     navigator.share ? navigator.share({ title: t, url: u }).catch(() => {}) : navigator.clipboard.writeText(u).then(() => { a.textContent = "Lien copié"; setTimeout(() => a.textContent = "Partager cette page", 2000); }); };
   // ICS("titre", "AAAA-MM-JJ", "hh:mm", "lieu") : fichier .ics à ouvrir dans l'agenda du téléphone

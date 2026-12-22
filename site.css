@@ -359,3 +359,12 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 .art-p table { width: auto; } .art-p th { text-align: left; padding-right: var(--space-lg); font-weight: 500; color: var(--color-muted); }
 .art-p .lead { font-size: var(--text-xl); max-width: 48rem; } .art-p h3 { margin-top: var(--space-lg); }
 .jr .fv { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+/* derbys : bandeaux créés */
+.jr .dbys { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-lg); margin-top: var(--space-md); }
+.jr .dbyc { display: grid; gap: var(--space-sm); text-decoration: none; }
+.jr .dbyc svg, .jr .art svg.dby { width: 100%; height: auto; border-radius: var(--radius-card); display: block; }
+.jr .dbyc h4 { margin: var(--space-2xs) 0; font: var(--display-weight) var(--text-2xl)/1.05 var(--font-display); text-transform: uppercase; }
+.jr .dbyc:hover h4 { color: var(--color-accent); } .jr .dbyc small, .jr .dbyc p { color: var(--color-muted); margin: 0; }
+.jr .art .im:has(svg.dby) { height: auto; background: none; }
+.art-p .im svg.dby { max-width: 40rem; }
+.jr .dbyc { max-width: 44rem; }

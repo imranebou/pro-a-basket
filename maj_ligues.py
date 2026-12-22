@@ -67,11 +67,14 @@ def fiches(base):
         res = list(ex.map(une, eq))
     return {c: i for c, i, _ in res}, {c: st for c, _, st in res}
 
+ORIG = {}  # chemin local -> adresse d'origine (pour les portraits en grand format)
+
 def photo_local(u, dossier, ident):
     """Copie la photo en local (réduite avec sips) ; renvoie le chemin, ou l'adresse d'origine si la copie échoue."""
     import os, subprocess
     os.makedirs(dossier, exist_ok=True)
     f = f"{dossier}/{ident}.png"
+    ORIG[f] = u
     if not os.path.exists(f):
         try:
             open(f, "wb").write(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
@@ -166,6 +169,18 @@ if __name__ == "__main__":
     for k, r in res.items():  # garde-fou : si un site a changé de page, on garde l'ancien fichier
         if (len(r["joueurs"]) < 50) or not r["classement"] or not r["matchs"]:
             raise SystemExit("Données incomplètes pour " + k + " : ligues.js non modifié")
+    import os, subprocess  # portrait en grand format du meilleur marqueur de chaque ligue (articles de l'accueil)
+    os.makedirs("photos_hd", exist_ok=True)
+    for k, r in res.items():
+        js = sorted([j for j in r["joueurs"] if (j[9] if len(j) > 9 and j[9] else 99) >= 5 and j[8]], key=lambda j: -j[5])
+        if js and ORIG.get(js[0][8], "").startswith("http"):
+            f = "photos_hd/%s.png" % k
+            try:
+                open(f, "wb").write(urllib.request.urlopen(urllib.request.Request(ORIG[js[0][8]], headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
+                subprocess.run(["sips", "-Z", "480", f], capture_output=True)
+                r["hd"] = {js[0][0]: f}
+            except Exception:
+                pass
     for r in res.values():  # logos : mêmes noms à la casse et à l'apostrophe près
         if not isinstance(r, dict): continue
         n = lambda x: x.lower().replace("’", "'")
