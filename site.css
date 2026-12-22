@@ -332,3 +332,7 @@ img.yt { display: inline-block; height: 14px; width: auto; vertical-align: middl
 footer.site .mark { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
 footer.site .mark img.inetum { background: var(--color-band); height: 56px; padding: var(--space-sm) var(--space-md); }
 .sb small strong { color: var(--color-ink); font-weight: 700; }
+/* fond du rideau assorti au logo de la ligue */
+:root { --wipe-elite: oklch(36% 0.20 268); --wipe-elite2: oklch(50% 0.22 27); --wipe-nm1: oklch(40% 0.15 255); --wipe-wonderligue: oklch(44% 0.19 12); }
+#wipe[data-l="elite"] { background: var(--wipe-elite); } #wipe[data-l="elite2"] { background: var(--wipe-elite2); }
+#wipe[data-l="nm1"] { background: var(--wipe-nm1); } #wipe[data-l="wonderligue"] { background: var(--wipe-wonderligue); }

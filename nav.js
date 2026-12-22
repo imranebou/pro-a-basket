@@ -48,7 +48,7 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   const w = d.createElement("div"); w.id = "wipe"; d.body.append(w);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // contenu du rideau : logo de la ligue (grand si on change de ligue) et nom de l'onglet d'arrivée
-  const show = o => { w.replaceChildren(); if (o.l && LOGO_LIGUE[o.l]) { const im = new Image(); im.alt = ""; im.src = LOGO_LIGUE[o.l]; if (!o.t) im.className = "big"; w.append(im); } if (o.t) { const b = d.createElement("b"); b.textContent = o.t; w.append(b); } };
+  const show = o => { w.replaceChildren(); w.dataset.l = o.l || ""; if (o.l && LOGO_LIGUE[o.l]) { const im = new Image(); im.alt = ""; im.src = LOGO_LIGUE[o.l]; if (!o.t) im.className = "big"; w.append(im); } if (o.t) { const b = d.createElement("b"); b.textContent = o.t; w.append(b); } };
   const ws = sessionStorage.getItem("wipe");
   if (ws && !reduce) {
     sessionStorage.removeItem("wipe"); w.style.transition = "none"; w.classList.add("cover");
