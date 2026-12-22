@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archives, Pro A</title>
+<meta name="description" content="Les résultats des derniers jours, jour par jour, pour toutes les ligues.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1>Archives</h1></header>
+<main class="jr"><div id="out"></div></main>
+<script src="data.js"></script>
+<script src="ligues.js"></script>
+<script src="articles.js"></script>
+<script src="nav.js"></script>
+<script>document.getElementById("out").innerHTML = ARCHIVES() || "<p>Aucun résultat.</p>";</script>
+</body>
+</html>

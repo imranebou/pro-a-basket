@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article, Pro A</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><h1 id="t">Article</h1></header>
+<main class="jr art-p">
+  <p id="lg"></p>
+  <div class="im" id="im"></div>
+  <p class="lead" id="tx"></p>
+  <div id="co"></div>
+  <p><a class="btn p" id="fi" href="index.html">Voir la fiche</a> <a class="btn" href="archives.html">Archives</a></p>
+  <section><h3>À lire aussi</h3><div class="arts" id="plus"></div></section>
+</main>
+<script src="data.js"></script>
+<script src="stats.js"></script>
+<script src="photos.js"></script>
+<script src="ligues.js"></script>
+<script src="articles.js"></script>
+<script src="nav.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get("id"), tous = ARTICLES(), a = tous.find(x => x.id === id);
+  if (!a) { document.getElementById("t").textContent = "Article introuvable"; document.getElementById("tx").textContent = "Cet article n’est plus affiché : les articles suivent les données du jour. Retrouvez les derniers dans les archives."; }
+  else {
+    document.title = a.titre + ", Pro A"; t.textContent = a.titre; lg.innerHTML = "<b></b>"; lg.firstChild.textContent = a.lg;
+    im.innerHTML = a.img; tx.textContent = a.texte; co.innerHTML = a.corps; fi.href = a.url;
+    plus.innerHTML = tous.filter(x => x !== a).slice(0, 3).map(CARTE).join("");
+  }
+</script>
+</body>
+</html>

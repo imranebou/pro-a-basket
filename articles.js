@@ -1,41 +1,93 @@
-// Articles du jour : textes générés à partir des seules données du site (aucun fait inventé).
-window.ARTICLES = () => {
+// Articles : textes générés à partir des seules données du site (aucun fait inventé).
+(() => {
   const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = x => parseFloat(String(x).replace(",", ".")) || 0, vir = x => String(x).replace(".", ",");
-  const logo = t => LOGOS[t] ? "logos/" + LOGOS[t] : "";
-  const out = [];
-  const A = (lg, titre, texte, url, img) => out.push(`<article class="art"><a href="${url}"><div class="im">${img}</div><small><b>${e(lg)}</b></small><h4>${e(titre)}</h4><p>${e(texte)}</p></a></article>`);
+  const pad = n => String(n).padStart(2, "0"), dt = s => s.split("-").reverse().join("/");
+  const EQ = { "ASVEL": "LDLC ASVEL", "Boulazac": "Boulazac Basket", "Bourg": "JL Bourg", "Chalon": "Élan Chalon", "Cholet": "Cholet Basket", "Dijon": "JDA Dijon", "Gravelines": "BCM Gravelines-Dunkerque", "Le Mans": "Le Mans Sarthe Basket", "Limoges": "Limoges CSP", "Nancy": "SLUC Nancy", "Nanterre": "Nanterre 92", "Paris": "Paris Basketball", "Pau": "Élan Béarnais", "Roanne": "Chorale Roanne", "Saint-Quentin": "Saint-Quentin BB", "Strasbourg": "SIG Strasbourg" };
+  const logoB = t => typeof LOGOS !== "undefined" && LOGOS[t] ? "logos/" + LOGOS[t] : "";
+
+  // tous les matchs, toutes ligues : [date, heure, ligue, domicile, score dom., score ext., extérieur, lien, logo dom., logo ext.]
+  let J = null;
+  window.TOUS = () => J || (J = (() => {
+    const out = [], iso = d => { const m = /(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(FR(d)); return m ? [m[3] + "-" + m[2] + "-" + m[1], m[4] || ""] : null; };
+    const mu = (a, b) => "match.html?m=" + encodeURIComponent(a + "|" + b);
+    MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) out.push([i[0], i[1], "Betclic Élite", a, as, bs, b, mu(a, b), logoB(a), logoB(b)]); });
+    A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) out.push([i[0], i[1], "Betclic Élite", a, null, null, b, mu(a, b), logoB(a), logoB(b)]); });
+    Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => out.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier", l.logos[m[3]] || "", l.logos[m[6]] || ""])));
+    return out;
+  })());
+  const aujourdhui = () => { const n = new Date(); return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()); };
+  const faits = () => TOUS().filter(m => m[4] !== null && m[0] <= aujourdhui()).sort((x, y) => (y[0] + y[1]).localeCompare(x[0] + x[1]));
+  const ecart = m => Math.abs(m[4] - m[5]);
+  const gagnant = m => m[4] > m[5] ? [m[3], m[6]] : [m[6], m[3]];
+
+  // listes pour le corps des articles
+  const li = m => `<li><a href="${m[7]}">${dt(m[0])}, ${e(m[3])} ${m[4] !== null ? `<b>${m[4]}-${m[5]}</b>` : "contre"} ${e(m[6])}</a></li>`;
+  const forme = (lg, c, n) => faits().filter(m => m[2] === lg && (m[3] === c || m[6] === c)).slice(0, n);
+  const suite = (lg, c, n) => TOUS().filter(m => m[2] === lg && m[4] === null && (m[3] === c || m[6] === c)).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])).slice(0, n);
+  const bloc = (t, l) => l.length ? `<h3>${t}</h3><ul>${l.map(li).join("")}</ul>` : "";
+  const club = (lg, c) => bloc("Derniers résultats de " + e(c), forme(lg, c, 5)) + bloc("Prochains matchs de " + e(c), suite(lg, c, 3));
+  const serie = (lg, c) => { let s = 0, v = null; for (const m of forme(lg, c, 30).reverse()) { const g = gagnant(m)[0] === c; if (v === g) s++; else { v = g; s = 1; } } return [s, v]; };
+  const rang = {}; Object.entries(CLUBS).forEach(([c, v]) => rang["Betclic Élite|" + c] = v.rank);
+  Object.values(LIGUES).forEach(l => l.classement && Object.values(l.classement).forEach(rs => rs.forEach(r => rang[l.nom + "|" + r[1]] = r[0])));
+  const tabl = rows => `<table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table>`;
+
   const photo = (u, nom, pt) => u ? `<img class="ph${pt ? " pt" : ""}" src="${e(u)}" alt="${e(nom)}" onerror="this.remove()">` : "";
   const logos = (...ls) => `<div class="lg">${ls.filter(Boolean).map(u => `<img src="${e(u)}" alt="">`).join("")}</div>`;
 
-  // Betclic Élite : meilleur marqueur
-  const [bk, bp] = Object.entries(STATS).sort((x, y) => num(y[1].v[1]) - num(x[1].v[1]))[0] || [];
-  if (bp) A("Betclic Élite", `${bp.n} en tête des marqueurs`, `${bp.n} (${bp.t}) est le meilleur marqueur de la Betclic Élite : ${bp.v[1]} points, ${bp.v[2]} rebonds et ${bp.v[3]} passes décisives de moyenne en ${bp.v[0]} matchs.`, "joueur.html?p=" + bk, photo(PHOTOS[bk], bp.n));
+  window.ARTICLES = () => {
+    const out = [], A = (id, lg, titre, texte, url, img, corps) => out.push({ id, lg, titre, texte, url, img, corps: corps || "" });
+    const F = faits();
 
-  // Betclic Élite : le leader
-  const c1 = Object.keys(CLUBS).find(c => CLUBS[c].rank === 1);
-  if (c1) {
-    let v = 0, d = 0; MATCHS.forEach(m => { if (m[2] === c1) m[3] > m[4] ? v++ : d++; else if (m[5] === c1) m[4] > m[3] ? v++ : d++; });
-    const nx = A_VENIR.find(m => m[2] === c1 || m[3] === c1), n = nx && (nx[2] === c1 ? nx[3] : nx[2]);
-    A("Betclic Élite", `${c1} garde la tête`, `${c1} occupe la première place du classement avec ${v} victoire${v > 1 ? "s" : ""} et ${d} défaite${d > 1 ? "s" : ""}.` + (nx ? ` Prochain match : ${nx[2] === c1 ? "contre" : "chez"} ${n}, le ${FR(nx[1])}.` : ""), "equipe.html?team=" + encodeURIComponent(c1),
-      `<img class="ph" src="equipes/${encodeURIComponent(c1)}.jpg" alt="" onerror="this.outerHTML='${logos(logo(c1)).replace(/'/g, "&#39;").replace(/"/g, "&quot;")}'">`);
-  }
+    // Betclic Élite : meilleur marqueur
+    const [bk, bp] = Object.entries(STATS).sort((x, y) => num(y[1].v[1]) - num(x[1].v[1]))[0] || [];
+    if (bp) { const full = EQ[bp.t] || bp.t, R = [["Matchs joués", 0], ["Minutes", 5], ["Points", 1], ["Rebonds", 2], ["Passes décisives", 3], ["Évaluation", 4], ["% tirs", 8], ["% à 3 pts", 9], ["% lancers francs", 12]];
+      A("marq-elite", "Betclic Élite", `${bp.n} en tête des marqueurs`, `${bp.n} (${bp.t}) est le meilleur marqueur de la Betclic Élite : ${bp.v[1]} points, ${bp.v[2]} rebonds et ${bp.v[3]} passes décisives de moyenne en ${bp.v[0]} matchs.`, "joueur.html?p=" + bk, photo(PHOTOS[bk], bp.n),
+        `<p>Poste : ${e(bp.p || "non renseigné")}.</p><h3>Ses statistiques</h3>` + tabl(R.map(([t, i]) => [t, e(bp.v[i] || "—")])) + club("Betclic Élite", full)); }
 
-  // Betclic Élite : plus large victoire parmi les derniers matchs
-  const fin = MATCHS.slice(-8).sort((x, y) => Math.abs(y[3] - y[4]) - Math.abs(x[3] - x[4]))[0];
-  if (fin) { const g = fin[3] > fin[4], w = g ? fin[2] : fin[5], l = g ? fin[5] : fin[2];
-    A("Betclic Élite", `${w} s’impose largement`, `${w} l’emporte ${Math.max(fin[3], fin[4])} à ${Math.min(fin[3], fin[4])} face à ${l} lors de la journée ${fin[0]}, soit ${Math.abs(fin[3] - fin[4])} points d’écart.`, "match.html?m=" + encodeURIComponent(fin[2] + "|" + fin[5]), logos(logo(w), logo(l))); }
+    // Betclic Élite : le leader
+    const c1 = Object.keys(CLUBS).find(c => CLUBS[c].rank === 1);
+    if (c1) { let v = 0, d = 0; MATCHS.forEach(m => { if (m[2] === c1) m[3] > m[4] ? v++ : d++; else if (m[5] === c1) m[4] > m[3] ? v++ : d++; });
+      const nx = suite("Betclic Élite", c1, 1)[0], n = nx && (nx[3] === c1 ? nx[6] : nx[3]), [s, sv] = serie("Betclic Élite", c1);
+      A("tete-elite", "Betclic Élite", `${c1} garde la tête`, `${c1} occupe la première place du classement avec ${v} victoire${v > 1 ? "s" : ""} et ${d} défaite${d > 1 ? "s" : ""}.` + (nx ? ` Prochain match : ${nx[3] === c1 ? "contre" : "chez"} ${n}, le ${dt(nx[0])} à ${nx[1]}.` : ""), "equipe.html?team=" + encodeURIComponent(c1),
+        `<img class="ph" src="equipes/${encodeURIComponent(c1)}.jpg" alt="" onerror="this.outerHTML='${logos(logoB(c1)).replace(/'/g, "&#39;").replace(/"/g, "&quot;")}'">`,
+        `<p>Série en cours : ${s} ${sv ? "victoire" : "défaite"}${s > 1 ? "s" : ""} de suite.</p>` + (CLUBS[c1].coach ? `<p>Entraîneur : ${e(CLUBS[c1].coach)}. Salle : ${e(CLUBS[c1].salle)}.</p>` : "") + club("Betclic Élite", c1)); }
 
-  // Betclic Élite : le match à suivre
-  const pr = A_VENIR[0];
-  if (pr) { const [, d, a, b] = pr, ra = CLUBS[a] && CLUBS[a].rank, rb = CLUBS[b] && CLUBS[b].rank;
-    A("Betclic Élite", `À suivre : ${a} – ${b}`, `${a} (${ra}e) reçoit ${b} (${rb}e) le ${FR(d)}, ${CLUBS[a].salle ? "à " + CLUBS[a].salle : "dans sa salle"}.`, "match.html?m=" + encodeURIComponent(a + "|" + b), logos(logo(a), logo(b))); }
+    // plus gros écart des 7 derniers jours, par ligue
+    const lim = new Date(Date.now() - 7 * 864e5), l7 = lim.getFullYear() + "-" + pad(lim.getMonth() + 1) + "-" + pad(lim.getDate());
+    ["Betclic Élite", ...Object.values(LIGUES).filter(l => l.nom).map(l => l.nom)].forEach(lg => {
+      const m = F.filter(x => x[2] === lg && x[0] >= l7 && x[4] !== x[5]).sort((x, y) => ecart(y) - ecart(x))[0]; if (!m) return;
+      const [w, l] = gagnant(m);
+      A("ecart-" + lg, lg, `${w} s’impose largement`, `${w} l’emporte ${Math.max(m[4], m[5])} à ${Math.min(m[4], m[5])} face à ${l} le ${dt(m[0])}, soit ${ecart(m)} points d’écart, le plus gros écart de la semaine en ${lg}.`, m[7], logos(m[8] && w === m[3] ? m[8] : m[9], m[8] && w === m[3] ? m[9] : m[8]),
+        `<p>${e(w)} occupe la ${rang[lg + "|" + w] || "?"}e place, ${e(l)} la ${rang[lg + "|" + l] || "?"}e.</p>` + club(lg, w) + club(lg, l)); });
 
-  // autres ligues : meilleur marqueur et leader
-  Object.entries(LIGUES).forEach(([k, l]) => {
-    if (k[0] === "_") return;
-    const j = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[5] - x[5])[0], r = Object.values(l.classement)[0][0];
-    if (j) A(l.nom, `${j[0]} domine les marqueurs`, `${j[0]} (${j[3]}) tourne à ${vir(j[5])} points, ${vir(j[6])} rebonds et ${vir(j[7])} passes décisives par match.${j[9] ? ` Matchs joués : ${j[9]}.` : ""} En tête du classement : ${r[1]} (${r[4]} V, ${r[5]} D).`, "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0]), photo(j[8], j[0], 1));
-  });
-  return out.join("");
-};
+    // le match à suivre (Betclic Élite)
+    const pr = TOUS().filter(m => m[2] === "Betclic Élite" && m[4] === null).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1]))[0];
+    if (pr) { const [d, h, lg, a, , , b, u, la, lb] = pr, ra = rang[lg + "|" + a], rb = rang[lg + "|" + b];
+      A("suivre-elite", lg, `À suivre : ${a} – ${b}`, `${a} (${ra}e) reçoit ${b} (${rb}e) le ${dt(d)} à ${h}${CLUBS[a] && CLUBS[a].salle ? ", à " + CLUBS[a].salle : ""}.`, u, logos(la, lb),
+        `<p>Diffusion : ${typeof BC === "function" ? BC(window.FR ? dt(d).replace(/^(\d\d)\/(\d\d)\/\d{4}/, "$1/$2") : "") : "à confirmer"}. À confirmer auprès de la ligue.</p>` + club(lg, a) + club(lg, b)); }
+
+    // autres ligues : meilleur marqueur, leader, plus longue série
+    Object.entries(LIGUES).forEach(([k, l]) => {
+      if (k[0] === "_") return;
+      const js = l.joueurs.filter(x => (x[9] || 0) >= 5 || x[9] === undefined).sort((x, y) => y[5] - x[5]), j = js[0], r = Object.values(l.classement)[0][0];
+      if (j) A("marq-" + k, l.nom, `${j[0]} domine les marqueurs`, `${j[0]} (${j[3]}) tourne à ${vir(j[5])} points, ${vir(j[6])} rebonds et ${vir(j[7])} passes décisives par match.${j[9] ? ` Matchs joués : ${j[9]}.` : ""} En tête du classement : ${r[1]} (${r[4]} V, ${r[5]} D).`, "ligue.html?l=" + k + "&p=joueur&n=" + encodeURIComponent(j[0]), photo(j[8], j[0], 1),
+        `<p>${j[2] ? "Taille : " + e(j[2]) + ". " : ""}${j[4] ? "Poste ou nationalité : " + e(j[4]) + "." : ""}</p><h3>Les meilleurs marqueurs de la ligue</h3><ol>${js.slice(0, 5).map(x => `<li>${e(x[0])} (${e(x[3])}), ${vir(x[5])} points</li>`).join("")}</ol>` + club(l.nom, j[3]));
+      // plus longue série en cours
+      const eq = Object.values(l.classement).flat().map(x => x[1]).map(c => [c, ...serie(l.nom, c)]).sort((x, y) => y[1] - x[1])[0];
+      if (eq && eq[1] >= 4) A("serie-" + k, l.nom, `${eq[0]} sur une série`, `${eq[0]} reste sur ${eq[1]} ${eq[2] ? "victoires" : "défaites"} de suite en ${l.nom}.`, "ligue.html?l=" + k + "&p=club&c=" + encodeURIComponent(eq[0]), logos(l.logos[eq[0]]), club(l.nom, eq[0]));
+    });
+    // série en cours en Betclic Élite
+    const eb = Object.keys(CLUBS).map(c => [c, ...serie("Betclic Élite", c)]).sort((x, y) => y[1] - x[1])[0];
+    if (eb && eb[1] >= 3) A("serie-elite", "Betclic Élite", `${eb[0]} sur une série`, `${eb[0]} reste sur ${eb[1]} ${eb[2] ? "victoires" : "défaites"} de suite en Betclic Élite.`, "equipe.html?team=" + encodeURIComponent(eb[0]), logos(logoB(eb[0])), club("Betclic Élite", eb[0]));
+    return out;
+  };
+  window.CARTE = a => `<article class="art"><a href="article.html?id=${encodeURIComponent(a.id)}"><div class="im">${a.img}</div><small><b>${e(a.lg)}</b></small><h4>${e(a.titre)}</h4><p>${e(a.texte)}</p></a></article>`;
+
+  // archives : un récapitulatif par journée de matchs (les 14 derniers jours)
+  window.ARCHIVES = () => {
+    const par = {}; faits().forEach(m => (par[m[0]] = par[m[0]] || []).push(m));
+    return Object.keys(par).sort().reverse().slice(0, 14).map(d => { const ms = par[d], g = ms.slice().sort((x, y) => ecart(y) - ecart(x))[0], [w, l] = gagnant(g);
+      return `<section><h3>${dt(d)}</h3><p>${ms.length} match${ms.length > 1 ? "s" : ""} joué${ms.length > 1 ? "s" : ""}. Le plus gros écart : ${e(w)} bat ${e(l)} ${Math.max(g[4], g[5])}-${Math.min(g[4], g[5])} (${e(g[2])}).</p><ul>${ms.map(li).join("")}</ul></section>`; }).join("");
+  };
+})();

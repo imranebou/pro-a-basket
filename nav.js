@@ -17,7 +17,7 @@ window.BC = d => `<span class="bc"><a href="https://www.dazn.com/fr-FR/home" tar
   root.classList.toggle("dark", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
   let P = [["elite.html", "Accueil"], ["live.html", "Direct"], ["diffusion.html", "Diffusion"], ["resultats.html", "Résultats"], ["classement.html", "Classement"], ["joueurs.html", "Joueurs"], ["clubs.html", "Clubs"], ["recherche.html", "Recherche"]];
   let M = [["calendrier.html", "Calendrier"], ["stats.html", "Statistiques"], ["comparer.html", "Comparer"], ["favoris.html", "Favoris"]];
-  const L = P.concat(M);
+  const L = P.concat(M, [["archives.html", "Archives"]]);
   let here = location.pathname.split("/").pop() || "index.html";
   if (here === "index.html") { here = ""; P = []; M = []; } // accueil du site : pas d'onglets de section
   if (here === "ligue.html") { // page d'une autre ligue : ses propres onglets

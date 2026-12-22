@@ -355,3 +355,7 @@ footer.site .mark img.inetum { background: var(--color-band); height: 56px; padd
 .jr .art p { margin: 0; color: var(--color-muted); }
 .jr h3 { max-width: none; } .jr .arts-s { margin: 0 0 var(--space-xl); }
 .jr .art img.ph.pt { width: auto; max-width: 100%; object-fit: contain; }
+.art-p .im { height: auto; max-height: 22rem; } .art-p .im img.ph { height: 22rem; } .art-p .im .lg img { height: 9rem; width: 9rem; }
+.art-p table { width: auto; } .art-p th { text-align: left; padding-right: var(--space-lg); font-weight: 500; color: var(--color-muted); }
+.art-p .lead { font-size: var(--text-xl); max-width: 48rem; } .art-p h3 { margin-top: var(--space-lg); }
+.jr .fv { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }

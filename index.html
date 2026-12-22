@@ -10,6 +10,7 @@
 <body>
 <main class="jr">
   <p class="dateline" id="dl"></p>
+  <section class="arts-s" id="fav" hidden><h3>Pour vous</h3><div class="sbs fv" id="fav-l"></div></section>
   <section class="arts-s"><h3>Les articles</h3><div class="arts" id="arts"></div></section>
   <div class="cols">
     <div class="col">
@@ -26,26 +27,21 @@
     </div>
   </div>
 </main>
-<script src="photos.js"></script>
-<script src="articles.js"></script>
 <script src="data.js"></script>
 <script src="stats.js"></script>
+<script src="photos.js"></script>
 <script src="ligues.js"></script>
+<script src="articles.js"></script>
 <script src="nav.js"></script>
 <script>
 (() => {
-  document.getElementById("arts").innerHTML = ARTICLES();
+  document.getElementById("arts").innerHTML = ARTICLES().map(CARTE).join("");
   const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, "0"), num = x => parseFloat(String(x).replace(",", ".")) || 0;
   const e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const n = new Date(), auj = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()), dt = s => s.split("-").reverse().join("/");
   const dj = n.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); $("dl").textContent = dj[0].toUpperCase() + dj.slice(1);
 
-  // tous les matchs, toutes ligues : [date, heure, ligue, domicile, score dom., score ext., extérieur, lien]
-  const iso = d => { const m = /(\d\d)\/(\d\d)\/(\d{4})(?: (\d\d:\d\d))?/.exec(FR(d)); return m ? [m[3] + "-" + m[2] + "-" + m[1], m[4] || ""] : null; };
-  const bl = t => typeof LOGOS !== "undefined" && LOGOS[t] ? "logos/" + LOGOS[t] : "", mu = (a, b) => "match.html?m=" + encodeURIComponent(a + "|" + b), J = [];
-  MATCHS.forEach(([j, d, a, as, bs, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, as, bs, b, mu(a, b), bl(a), bl(b)]); });
-  A_VENIR.forEach(([j, d, a, b]) => { const i = iso(d); if (i) J.push([i[0], i[1], "Betclic Élite", a, null, null, b, mu(a, b), bl(a), bl(b)]); });
-  Object.entries(LIGUES).forEach(([k, l]) => k[0] !== "_" && l.matchs.forEach(m => J.push([m[0], m[1], l.nom, m[3], m[4], m[5], m[6], "ligue.html?l=" + k + "&p=calendrier", l.logos[m[3]] || "", l.logos[m[6]] || ""])));
+  const J = TOUS();
   const faits = J.filter(m => m[4] !== null && m[0] <= auj).sort((x, y) => (y[0] + y[1]).localeCompare(x[0] + x[1]));
   const ligne = m => `<li><a href="${m[7]}"><b>${e(m[2])}</b> ${m[4] !== null ? `${e(m[3])} <em>${m[4]}-${m[5]}</em> ${e(m[6])}` : `${e(m[3])} contre ${e(m[6])}`}</a></li>`;
 
@@ -68,6 +64,14 @@
     const im = u => u ? `<img src="${e(u)}" alt="">` : "<span></span>";
     $("auj-l").innerHTML = J.filter(m => m[0] === jour).sort((x, y) => x[1].localeCompare(y[1])).map(m => { const ok = m[4] !== null;
       return `<a class="sb" href="${m[7]}"><small>${ok ? "" : `<b class="hr">${m[1]}</b>, `}<strong>${e(m[2])}</strong></small><span class="t${ok && m[4] > m[5] ? " win" : ""}">${im(m[8])}<b>${e(m[3])}</b><i>${ok ? m[4] : ""}</i></span><span class="t${ok && m[5] > m[4] ? " win" : ""}">${im(m[9])}<b>${e(m[6])}</b><i>${ok ? m[5] : ""}</i></span></a>`; }).join("");
+  }
+
+  // favoris : prochains matchs de mon équipe et des clubs suivis
+  const mes = [["Betclic Élite", localStorage.getItem("favTeam")], ...JSON.parse(localStorage.getItem("favClubs") || "[]").map(k => k.split("|")).filter(([k]) => LIGUES[k]).map(([k, c]) => [LIGUES[k].nom, c])].filter(([, c]) => c);
+  const fm = mes.flatMap(([lg, c]) => J.filter(m => m[2] === lg && m[4] === null && (m[3] === c || m[6] === c)).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])).slice(0, 2));
+  if (fm.length) {
+    const im = u => u ? `<img src="${e(u)}" alt="">` : "<span></span>";
+    $("fav-l").innerHTML = fm.map(m => `<a class="sb" href="${m[7]}"><small><b class="hr">${dt(m[0])} ${m[1]}</b>, <strong>${e(m[2])}</strong></small><span class="t">${im(m[8])}<b>${e(m[3])}</b><i></i></span><span class="t">${im(m[9])}<b>${e(m[6])}</b><i></i></span></a>`).join(""); $("fav").hidden = false;
   }
 
   // infos du jour : derbys (même région), chocs, séries en cours
