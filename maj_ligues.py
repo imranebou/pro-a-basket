@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Génère ligues.js (NM1 et Wonderligue) depuis les sites officiels FFBB. Usage : python3 maj_ligues.py"""
+import re, json, html, urllib.request
+
+SITES = {
+    "nm1": ("NM1", "https://nm1.ffbb.com/saison-reguliere"),
+    "wonderligue": ("Wonderligue", "https://basketlfb.com/laboulangerewonderligue/saison-reguliere"),
+}
+
+def get(u):
+    r = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+    return urllib.request.urlopen(r, timeout=40).read().decode("utf8", "ignore")
+
+def clean(h):
+    h = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h)))
+
+def classement(base):
+    t = clean(get(base + "/classement"))
+    out = {}
+    for m in re.finditer(r"Classement (poule \w+|général)?\s*Position Equipe.*?Difference (.*?)(?=Classement |Officiel Formule|$)", t):
+        nom = (m.group(1) or "Classement").capitalize()
+        rows = re.findall(r"(\d+) (.+?) (\d+) (\d+) (\d+) (\d+) (\d+) (?:[\d.]+|-) (\d+) (?:[\d.]+|-) (-?\d+)", m.group(2))
+        out[nom] = [[int(a), b, int(c), int(d), int(e), int(f), int(j)] for a, b, c, d, e, f, g, i, j in rows]
+    return out
+
+def matchs(base):
+    h = get(base + "/calendrier")
+    out = []
+    for b in h.split('display-games__third-list__entry ')[1:]:
+        d = re.search(r"(\d\d)/(\d\d)\s+(\d\d:\d\d)", b)
+        j = re.search(r'game__day">\s*(.*?)\s*<', b, re.S)
+        eq = re.findall(r'alt="([^"]*)"', b)[:2]
+        sc = re.findall(r'team__score[^"]*">\s*(\d+)', b)
+        if not (d and len(eq) == 2): continue
+        mo = int(d.group(2)); an = 2026 if mo >= 7 else 2027
+        out.append([f"{an}-{d.group(2)}-{d.group(1)}", d.group(3), html.unescape(j.group(1)) if j else "",
+                    html.unescape(eq[0]), int(sc[0]) if len(sc) == 2 else None, int(sc[1]) if len(sc) == 2 else None, html.unescape(eq[1])])
+    return out
+
+def joueurs(base):
+    h = get(base + "/joueurs")
+    out = []
+    for tr in re.findall(r"<tr>(.*?)</tr>", h, re.S):
+        td = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip() for x in re.findall(r"<td.*?</td>", tr, re.S)]
+        if len(td) >= 5: out.append(td[:5])
+    return out
+
+def leaders(base):
+    t = clean(get(base + "/leaders/joueurs"))
+    out = {}
+    for cle, nom in (("points", "Points"), ("rebonds", "Rebonds"), ("passes", "Passes décisives")):
+        m = re.search(nom + r" Nom Moyenne Total Matchs (.*?) Voir \+", t)
+        if m:
+            out[cle] = [[a.strip(), float(b), int(c), int(d)] for a, b, c, d in re.findall(r"(.+?) ([\d.]+) (\d+) (\d+)(?= |$)", m.group(1))]
+    return out
+
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+E2 = "https://lnb.fr/fr/%s?did=2&abbrev=E2&yid=2026&cid=318"
+MOIS = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
+
+def rendu(u):
+    """Texte de la page après exécution du JavaScript (les données de lnb.fr sont chargées par le navigateur)."""
+    import subprocess
+    h = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--virtual-time-budget=30000", "--dump-dom", u], capture_output=True, text=True, timeout=180).stdout
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S)
+    t = re.sub(r"\n\s*\n+", "\n", re.sub(r"<[^>]+>", "\n", html.unescape(t)))
+    return h, " | ".join(x.strip() for x in t.split("\n") if x.strip())
+
+def elite2():
+    h, t = rendu(E2 % "standings/elite2")
+    cl = [[int(a), b.strip(), None, int(c), int(d), int(e), int(g)] for a, b, c, d, e, g in
+          re.findall(r"(?:^| \| )(\d+) \| ([^|]+?) \| (\d+) \| (\d+) - (\d+) \| \d+% \| \d+ - \d+ \| (-?\d+) \|", t)]
+    tids = list(dict.fromkeys(re.findall(r'teams/details\?tid=([a-z0-9-]+)', h)))
+    _, c = rendu(E2 % "calendar/elite2")
+    ms = []
+    for j, a, mid, b, d, mo, y, hr in re.findall(r"J(\d+) \| ([^|\d][^|]*?) \| ((?:\d+ \| - \| \d+)|\d\d:\d\d) \| ([^|\d][^|]*?) \| (\d+) (\w{3}) (\d{4}) \| (\d\d:\d\d)", c):
+        sc = re.fullmatch(r"(\d+) \| - \| (\d+)", mid)
+        ms.append([f"{y}-{MOIS[mo]:02d}-{int(d):02d}", hr, f"Journée {j}", a.strip(), int(sc.group(1)) if sc else None, int(sc.group(2)) if sc else None, b.strip()])
+    joueurs = []
+    for tid in tids:
+        for _ in range(3):  # la page se charge parfois trop lentement : on réessaie
+            _, r = rendu(f"https://lnb.fr/fr/teams/details?tid={tid}&did=2&yid=2026&cid=318&tab=roster")
+            if "Taille - " in r: break
+        club = r.split("Recherches récentes | Accueil | ")[-1].split(" | ")[0] if "Recherches récentes" in r else tid
+        for n, nom, pos, tl, age, ppm, rpm, pd in re.findall(r"(\d+) \| ([^|]+?) \| ([\d/ ]+ - [^|]+?) \| Taille - (\d*) \| Âge - (\d*) \| PPM \| ([\d.]+) \| RPM \| ([\d.]+) \| PdPM \| ([\d.]+)", r):
+            joueurs.append([nom.strip(), "", f"{tl} cm" if tl else "", club, pos.split(" - ")[-1], float(ppm), float(rpm), float(pd)])
+    return {"nom": "Élite 2", "source": "https://lnb.fr", "classement": {"Classement": cl}, "matchs": ms, "joueurs": joueurs,
+            "leaders": {}}
+
+if __name__ == "__main__":
+    from datetime import date
+    res = {}
+    for k, (nom, base) in SITES.items():
+        res[k] = {"nom": nom, "source": base.split("/saison")[0], "classement": classement(base), "matchs": matchs(base), "joueurs": joueurs(base), "leaders": leaders(base)}
+        r = res[k]
+        print(k, {c: len(v) for c, v in r["classement"].items()}, len(r["matchs"]), "matchs", len(r["joueurs"]), "joueurs", {c: len(v) for c, v in r["leaders"].items()})
+    res["elite2"] = elite2(); r = res["elite2"]; print("elite2", len(r["classement"]["Classement"]), "équipes", len(r["matchs"]), "matchs", len(r["joueurs"]), "joueurs")
+    res["_maj"] = date.today().strftime("%d/%m/%Y")
+    open("ligues.js", "w").write("const LIGUES = " + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
