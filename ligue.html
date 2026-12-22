@@ -27,7 +27,7 @@
   const cle = new URLSearchParams(location.search).get("l");
   const l = LIGUES[cle] || LIGUES.nm1, k = LIGUES[cle] ? cle : "nm1";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  document.title = l.nom + ", Pro A"; t.textContent = l.nom; if (k === "elite2") { lg.src = "logos/elite2.svg"; lg.alt = l.nom; lg.hidden = false; } d.textContent = INFO[k];
+  document.title = l.nom + ", Pro A"; t.textContent = l.nom; lg.src = LOGO_LIGUE[k]; lg.alt = l.nom; lg.hidden = false; d.textContent = INFO[k];
   const dt = s => new Date(s + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   cl.innerHTML = Object.entries(l.classement).map(([p, rows]) => `${p === "Classement" ? "" : `<h3>${esc(p)}</h3>`}<table><tr><th>#</th><th>Équipe</th>${rows[0][2] === null ? "" : "<th>Pts</th>"}<th>MJ</th><th>V</th><th>D</th><th>Diff</th></tr>` +
     rows.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td>${r[2] === null ? "" : `<td>${r[2]}</td>`}<td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("") + "</table>").join("");

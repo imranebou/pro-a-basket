@@ -21,12 +21,12 @@
   const lead = k => { const r = Object.values(LIGUES[k].classement)[0][0]; return r[1]; };
   const be = Object.entries(CLUBS).find(([, c]) => c.rank === 1);
   const C = [
-    ["elite.html", "Betclic Élite", "Première division, 16 clubs", be ? "Leader : " + be[0] : "", "logos/ligue.svg"],
-    ["ligue.html?l=elite2", "Élite 2", "Deuxième division, " + LIGUES.elite2.classement.Classement.length + " clubs", "Leader : " + lead("elite2"), "logos/elite2.svg"],
-    ["ligue.html?l=nm1", "NM1", "Troisième division masculine, " + Object.values(LIGUES.nm1.classement).flat().length + " clubs en deux poules", "Leader de la poule A : " + lead("nm1"), ""],
-    ["ligue.html?l=wonderligue", "Wonderligue", "Championnat féminin, " + Object.values(LIGUES.wonderligue.classement)[0].length + " clubs", "Leader : " + lead("wonderligue"), ""]
+    ["elite.html", "Betclic Élite", "Première division, 16 clubs", be ? "Leader : " + be[0] : "", LOGO_LIGUE.elite],
+    ["ligue.html?l=elite2", "Élite 2", "Deuxième division, " + LIGUES.elite2.classement.Classement.length + " clubs", "Leader : " + lead("elite2"), LOGO_LIGUE.elite2],
+    ["ligue.html?l=nm1", "NM1", "Troisième division masculine, " + Object.values(LIGUES.nm1.classement).flat().length + " clubs en deux poules", "Leader de la poule A : " + lead("nm1"), LOGO_LIGUE.nm1],
+    ["ligue.html?l=wonderligue", "Wonderligue", "Championnat féminin, " + Object.values(LIGUES.wonderligue.classement)[0].length + " clubs", "Leader : " + lead("wonderligue"), LOGO_LIGUE.wonderligue]
   ];
-  comp.innerHTML = C.map(([u, n, d, l, g]) => `<li><a href="${u}">${g ? `<img class="lgs" src="${g}" alt="">` : ""}<b>${n}</b> <small>${d}${l ? ". " + l : ""}</small></a></li>`).join("");
+  comp.innerHTML = C.map(([u, n, d, l, g]) => `<li><a href="${u}"><img class="lgl" src="${g}" alt=""><span><b>${n}</b> <small>${d}${l ? ". " + l : ""}</small></span></a></li>`).join("");
   maj.textContent = "Données mises à jour le " + LIGUES._maj + ".";
 </script>
 </body>

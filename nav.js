@@ -1,4 +1,5 @@
 // Chrome commun : menu, pied de page, mode sombre, PWA. Inclus en fin de <body>.
+window.LOGO_LIGUE = { elite: "logos/ligue.svg", elite2: "logos/elite2.svg", nm1: "logos/nm1.png", wonderligue: "logos/wonderligue.svg" };
 window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZN">${/^dim\. .* 19:00$/.test(d) ? `<img src="logos/diffuseurs/lequipe.png" alt="La Chaîne L'Équipe"><em>en clair</em>` : ""}</span>`;
 (function () {
   const d = document, h = d.head, root = d.documentElement;
@@ -19,7 +20,7 @@ window.BC = d => `<span class="bc"><img src="logos/diffuseurs/dazn.svg" alt="DAZ
   const comp = here.startsWith("ligue.html") ? (new URLSearchParams(location.search).get("l") || "nm1") : here === "" ? "" : "elite";
   const nav = d.createElement("div"); nav.id = "nav";
   const A = ([u, t]) => `<a href="${u}"${u === here ? " aria-current=page" : ""}>${t}</a>`;
-  nav.innerHTML = `<div class="comps">${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}>${t}</a>`).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
+  nav.innerHTML = `<div class="comps">${[["elite", "elite.html", "Betclic Élite"], ["elite2", "ligue.html?l=elite2", "Élite 2"], ["nm1", "ligue.html?l=nm1", "NM1"], ["wonderligue", "ligue.html?l=wonderligue", "Wonderligue"]].map(([k, u, t]) => `<a href="${u}"${k === comp ? " aria-current=true" : ""}><img src="${LOGO_LIGUE[k]}" alt="">${t}</a>`).join("")}</div>` + P.map(A).join("") + (M.length ? `<details${M.some(m => m[0] === here) ? ' class="cur"' : ""}><summary>Plus</summary><div>${M.map(A).join("")}</div></details>` : "") + `<button id="tg" type="button"></button>`;
   d.addEventListener("click", e => { nav.querySelectorAll("details").forEach(x => { if (!x.contains(e.target)) x.open = false; }); });
   d.body.prepend(nav);
   const lab = () => d.getElementById("tg").textContent = root.classList.contains("dark") ? "Mode clair" : "Mode sombre";

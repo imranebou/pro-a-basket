@@ -258,3 +258,8 @@ body > header.e2 img { width: auto; height: 120px; max-width: 100%; background: 
 #nav .comps a { font: var(--display-weight) var(--text-md)/1 var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 #nav .comps a[aria-current] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
 #nav .comps a:not([aria-current]):hover { border-color: var(--color-accent-deep); }
+#nav .comps a { display: inline-flex; align-items: center; gap: var(--space-xs); }
+#nav .comps img, img.lgl { height: 24px; width: auto; max-width: 56px; object-fit: contain; background: var(--color-tile); border-radius: var(--radius-card); padding: var(--space-2xs); }
+img.lgl { height: 40px; max-width: 80px; margin-right: var(--space-sm); vertical-align: middle; }
+#comp a { display: flex; align-items: center; }
+#comp img.lgl { width: 80px; flex: none; }
